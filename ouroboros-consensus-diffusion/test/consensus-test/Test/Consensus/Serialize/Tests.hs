@@ -258,7 +258,7 @@ prop_deserializeReifiedTestCase_defaults_size reified =
               [ "Expected: ", show expected, "\n"
               , "Parsed: ", show parsed
               ])
-            (QC.property (parsed == expected))
+            (parsed == expected)
     value -> QC.counterexample ("Expected object JSON, got: " <> show value) False
 
 parseReifiedTestCaseValue
