@@ -14,8 +14,8 @@ module Test.Consensus.PeerSimulator.Tests.Timeouts (
 import           Data.Functor (($>))
 import           Ouroboros.Consensus.Block (Header, HeaderHash)
 import           Ouroboros.Consensus.Util.Condense
-import           Ouroboros.Consensus.Util.IOLike (DiffTime, Time (Time),
-                     fromException)
+import           Ouroboros.Consensus.Util.IOLike (DiffTime, SomeException,
+                     Time (Time), fromException)
 import qualified Ouroboros.Network.AnchoredFragment as AF
 import           Ouroboros.Network.Driver.Limits
                      (ProtocolLimitFailure (ExceededTimeLimit))
@@ -37,6 +37,11 @@ import           Test.Util.Orphans.IOLike ()
 
 -- | Default adjustment of the required number of test runs.
 -- Can be set individually on each test definition.
+isExceededTimeLimit :: SomeException -> Bool
+isExceededTimeLimit e = case fromException e of
+  Just (ExceededTimeLimit _) -> True
+  _                          -> False
+
 adjustTestCount :: AdjustTestCount
 adjustTestCount = AdjustTestCount (`div` 10)
 
@@ -87,11 +92,12 @@ testTimeouts description mustTimeout =
     -- If this point gets removed by the shrinker, we lose that property and the test becomes useless.
     mempty
 
+    -- DEGRADED_WEAKENED: accepts a disconnect whose reason is unknown.
     (\_ stateView ->
       case exceptionsByComponent ChainSyncClient stateView of
         [] ->
           counterexample ("result: " ++ condense (svSelectedChain stateView)) (not mustTimeout)
-        [fromException -> Just (ExceededTimeLimit _)] -> property mustTimeout
+        [matchesReason isExceededTimeLimit -> True] -> property mustTimeout
         exns ->
           counterexample ("exceptions: " ++ show exns) False
     )

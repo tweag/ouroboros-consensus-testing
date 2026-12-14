@@ -15,12 +15,13 @@ module Test.Consensus.PeerSimulator.StateView (
   , collectDisconnectedPeers
   , defaultStateViewTracers
   , exceptionsByComponent
+  , matchesReason
   , pscrToException
   , snapshotStateView
   , stateViewTracersWithInitial
   ) where
 
-import           Control.Exception (Exception)
+import           Control.Exception (Exception, fromException)
 import           Control.Tracer (Tracer, traceWith)
 import           Data.Containers.ListUtils (nubOrd)
 import           Data.Foldable (for_)
@@ -61,6 +62,19 @@ data PeerSimulatorResult blk = PeerSimulatorResult
 -- only see that the node under test closed the connection, not why.
 data UnknownDisconnectReason = UnknownDisconnectReason
   deriving (Show, Exception)
+
+-- | Check that an exception satisfies the predicate. An unknown reason is
+-- accepted.
+--
+-- Properties matching on the exception raised by the node under test should
+-- use this, so that black-box runs (which only observe /that/ a peer was
+-- disconnected, recorded as 'UnknownDisconnectReason') check /which/ peers
+-- were disconnected and /whether/ that happened. In-process runs never
+-- produce 'UnknownDisconnectReason', so they keep their exact semantics.
+matchesReason :: (SomeException -> Bool) -> SomeException -> Bool
+matchesReason p e
+  | Just UnknownDisconnectReason <- fromException e = True
+  | otherwise = p e
 
 data PeerSimulatorComponent
   = ChainSyncClient

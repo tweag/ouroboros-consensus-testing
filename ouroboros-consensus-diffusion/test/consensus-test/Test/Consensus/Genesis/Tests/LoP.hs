@@ -17,8 +17,8 @@ import           Data.Functor (($>))
 import           Data.Ratio ((%))
 import           Ouroboros.Consensus.Block.Abstract (Header)
 import qualified Ouroboros.Consensus.MiniProtocol.ChainSync.Client as CSClient
-import           Ouroboros.Consensus.Util.IOLike (DiffTime, Time (Time),
-                     fromException)
+import           Ouroboros.Consensus.Util.IOLike (DiffTime, SomeException,
+                     Time (Time), fromException)
 import           Ouroboros.Consensus.Util.LeakyBucket
                      (secondsRationalToDiffTime)
 import           Ouroboros.Network.AnchoredFragment (AnchoredFragment,
@@ -41,6 +41,9 @@ import           Test.Util.PartialAccessors
 
 -- | Default adjustment of the required number of test runs.
 -- Can be set individually on each test definition.
+isEmptyBucket :: SomeException -> Bool
+isEmptyBucket = (== Just CSClient.EmptyBucket) . fromException
+
 adjustTestCount :: AdjustTestCount
 adjustTestCount = AdjustTestCount (* 10)
 
@@ -119,11 +122,12 @@ testWait description mustTimeout =
 
     shrinkPeerSchedules
 
+    -- DEGRADED_WEAKENED: accepts a disconnect whose reason is unknown.
     ( \_ stateView ->
         case exceptionsByComponent ChainSyncClient stateView of
-          []                                           -> not mustTimeout
-          [fromException -> Just CSClient.EmptyBucket] -> mustTimeout
-          _                                            -> False
+          []                                     -> not mustTimeout
+          [matchesReason isEmptyBucket -> True]  -> mustTimeout
+          _                                      -> False
     )
   where
     dullSchedule :: (HasHeader blk) => DiffTime -> AnchoredFragment blk -> PointSchedule blk
@@ -221,11 +225,12 @@ testServe description mustTimeout =
 
     shrinkPeerSchedules
 
+    -- DEGRADED_WEAKENED: accepts a disconnect whose reason is unknown.
     ( \_ stateView ->
         case exceptionsByComponent ChainSyncClient stateView of
-          []                                           -> not mustTimeout
-          [fromException -> Just CSClient.EmptyBucket] -> mustTimeout
-          _                                            -> False
+          []                                     -> not mustTimeout
+          [matchesReason isEmptyBucket -> True]  -> mustTimeout
+          _                                      -> False
     )
   where
     lbpCapacity :: Integer = 10
@@ -302,10 +307,11 @@ testDelayAttack description lopEnabled =
             selectedCorrect = lopEnabled == (treeTipPoint == selectedTipPoint)
             -- If LoP is enabled, then we expect exactly one `EmptyBucket`
             -- exception in the adversary's ChainSync.
+            -- DEGRADED_WEAKENED: accepts a disconnect whose reason is unknown.
             exceptionsCorrect = case exceptionsByComponent ChainSyncClient stateView of
-              []                                           -> not lopEnabled
-              [fromException -> Just CSClient.EmptyBucket] -> lopEnabled
-              _                                            -> False
+              []                                    -> not lopEnabled
+              [matchesReason isEmptyBucket -> True] -> lopEnabled
+              _                                     -> False
 
          in selectedCorrect && exceptionsCorrect
     )

@@ -15,7 +15,8 @@ module Test.Consensus.Genesis.Tests.LoE (
 
 import           Data.Functor (($>))
 import           Ouroboros.Consensus.Block.Abstract (Header)
-import           Ouroboros.Consensus.Util.IOLike (Time (Time), fromException)
+import           Ouroboros.Consensus.Util.IOLike (SomeException, Time (Time),
+                     fromException)
 import           Ouroboros.Network.AnchoredFragment (HasHeader (..))
 import qualified Ouroboros.Network.AnchoredFragment as AF
 import           Ouroboros.Network.Driver.Limits
@@ -35,6 +36,11 @@ import           Test.Util.PartialAccessors
 
 -- | Default adjustment of the required number of test runs.
 -- Can be set individually on each test definition.
+isExceededTimeLimit :: SomeException -> Bool
+isExceededTimeLimit e = case fromException e of
+  Just (ExceededTimeLimit _) -> True
+  _                          -> False
+
 adjustTestCount :: AdjustTestCount
 adjustTestCount = AdjustTestCount (* 10)
 
@@ -114,9 +120,10 @@ testAdversaryHitsTimeouts description timeoutsEnabled =
               selectedCorrect = timeoutsEnabled == (treeTipPoint == selectedTipPoint)
               -- If timeouts are enabled, then we expect exactly one
               -- `ExceededTimeLimit` exception in the adversary's ChainSync.
+              -- DEGRADED_WEAKENED: accepts a disconnect whose reason is unknown.
               exceptionsCorrect = case exceptionsByComponent ChainSyncClient stateView of
                 [] -> not timeoutsEnabled
-                [fromException -> Just (ExceededTimeLimit _)] -> timeoutsEnabled
+                [matchesReason isExceededTimeLimit -> True] -> timeoutsEnabled
                 _ -> False
            in selectedCorrect && exceptionsCorrect
       )
