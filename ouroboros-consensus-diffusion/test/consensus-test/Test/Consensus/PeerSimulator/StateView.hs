@@ -1,3 +1,4 @@
+{-# LANGUAGE DeriveAnyClass #-}
 {-# LANGUAGE FlexibleContexts #-}
 {-# LANGUAGE FlexibleInstances #-}
 {-# LANGUAGE LambdaCase #-}
@@ -10,6 +11,7 @@ module Test.Consensus.PeerSimulator.StateView (
   , PeerSimulatorResult (..)
   , StateView (..)
   , StateViewTracers (..)
+  , UnknownDisconnectReason (..)
   , collectDisconnectedPeers
   , defaultStateViewTracers
   , exceptionsByComponent
@@ -18,6 +20,7 @@ module Test.Consensus.PeerSimulator.StateView (
   , stateViewTracersWithInitial
   ) where
 
+import           Control.Exception (Exception)
 import           Control.Tracer (Tracer, traceWith)
 import           Data.Containers.ListUtils (nubOrd)
 import           Data.Foldable (for_)
@@ -51,6 +54,13 @@ data PeerSimulatorResult blk = PeerSimulatorResult
        , pseResult :: PeerSimulatorComponentResult blk
        }
   deriving (Eq, Ord)
+
+-- | Placeholder exception recorded when a peer was observed to be
+-- disconnected, but the reason for the disconnection is unknown. This is the
+-- case for black-box conformance testing, where the simulated peers' servers
+-- only see that the node under test closed the connection, not why.
+data UnknownDisconnectReason = UnknownDisconnectReason
+  deriving (Show, Exception)
 
 data PeerSimulatorComponent
   = ChainSyncClient
