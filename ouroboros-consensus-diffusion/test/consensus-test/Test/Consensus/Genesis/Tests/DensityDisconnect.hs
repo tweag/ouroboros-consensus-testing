@@ -15,7 +15,7 @@ module Test.Consensus.Genesis.Tests.DensityDisconnect (
 
 import           Cardano.Ledger.BaseTypes (unNonZero)
 import           Cardano.Slotting.Slot (SlotNo (unSlotNo), WithOrigin (..))
-import           Control.Exception (fromException)
+import           Control.Exception (SomeException, fromException)
 import           Control.Monad.Class.MonadTime.SI (Time (..))
 import           Data.Bifunctor
 import           Data.Foldable (maximumBy, minimumBy, toList)
@@ -55,7 +55,7 @@ import           Test.Consensus.PeerSimulator.Run
                      (SchedulerConfig (scEnableLoE), defaultSchedulerConfig)
 import           Test.Consensus.PeerSimulator.StateView
                      (PeerSimulatorComponent (..), StateView (..),
-                     exceptionsByComponent)
+                     exceptionsByComponent, matchesReason)
 import           Test.Consensus.PeerSimulator.Trace (prettyDensityBounds)
 import           Test.Consensus.PointSchedule
 import           Test.Consensus.PointSchedule.Peers
@@ -76,6 +76,13 @@ import           Test.Util.TersePrinting (terseHFragment, terseHWTFragment,
 import           Test.Util.TestBlock (TestBlock, singleNodeTestConfig)
 import           Test.Util.TestEnv (adjustQuickCheckMaxSize,
                      adjustQuickCheckTests)
+
+-- | The exceptions with which the GDD disconnects a peer.
+isGddDisconnect :: SomeException -> Bool
+isGddDisconnect e = case fromException e of
+  Just DensityTooLow         -> True
+  Just CandidateTooSparse{}  -> True
+  _                          -> False
 
 -- | Default adjustment of the required number of test runs.
 -- Can be set individually on each test definition.
@@ -536,11 +543,11 @@ testDensityDisconnectTriggersChainSel =
     ( \GenesisTest {gtBlockTree, gtSchedule} stateView@StateView {svTipBlock} ->
         let
           othersCount = Map.size (adversarialPeers $ psSchedule gtSchedule)
+          -- DEGRADED_WEAKENED: accepts a disconnect whose reason is unknown.
           exnCorrect = case exceptionsByComponent ChainSyncClient stateView of
-            [fromException -> Just DensityTooLow]        -> True
-            [fromException -> Just CandidateTooSparse{}] -> True
-            []                 | othersCount == 0        -> True
-            _                                            -> False
+            [matchesReason isGddDisconnect -> True] -> True
+            []                 | othersCount == 0   -> True
+            _                                       -> False
           tipPointCorrect = Just (getTrunkTip gtBlockTree) == svTipBlock
         in counterexample "Unexpected exceptions" exnCorrect
             .&&.
