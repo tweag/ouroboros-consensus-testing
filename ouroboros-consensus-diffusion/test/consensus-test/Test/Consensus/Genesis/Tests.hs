@@ -24,6 +24,7 @@ import qualified Test.Consensus.Genesis.Tests.Uniform as Uniform
 import           Test.Consensus.Genesis.TestSuite
 import           Test.Tasty
 import           Test.Util.TestBlock (TestBlock)
+import           Test.Consensus.PeerSimulator.StateView (Internals)
 
 tests :: TestTree
 tests =
@@ -58,7 +59,7 @@ testSuite ::
   , Condense (Header blk)
   , Ord blk
   , Eq (Header blk)
-  ) => TestSuite blk TestKey
+  ) => TestSuite blk TestKey (Internals blk)
 testSuite = mkTestSuite $ \case
   Uniform k -> at Uniform.testSuite k
   CSJ k -> at CSJ.testSuite k

@@ -16,6 +16,7 @@ import           Test.Consensus.Genesis.Setup.GenChains (IssueTestBlock)
 import qualified Test.Consensus.Genesis.Tests as Genesis
 import           Test.Consensus.Genesis.TestSuite
 import qualified Test.Consensus.PeerSimulator.Tests as PeerSimulator
+import           Test.Consensus.PeerSimulator.StateView (Internals)
 
 -- | The type containing all the test keys.
 data TestKey = Genesis !Genesis.TestKey
@@ -38,7 +39,7 @@ testSuite ::
   , HasHeader blk
   , IssueTestBlock blk
   , Ord blk
-  ) => TestSuite blk TestKey
+  ) => TestSuite blk TestKey (Internals blk)
 testSuite = mkTestSuite $ \case
   Genesis k -> at Genesis.testSuite k
   PeerSimulator k -> at PeerSimulator.testSuite k
