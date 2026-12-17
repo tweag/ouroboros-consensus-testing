@@ -42,6 +42,7 @@ module Test.Consensus.Genesis.TestSuite (
 import           Data.Aeson (FromJSON (..), ToJSON (..), Value)
 import qualified Data.Aeson.Types as Aeson
 import           Data.Foldable (toList)
+import           Data.Functor.Contravariant (Contravariant (..))
 import           Data.List (intercalate)
 import           Data.Map.Monoidal (MonoidalMap)
 import qualified Data.Map.Monoidal as MMap
@@ -141,8 +142,16 @@ data TestSuiteData blk t = TestSuiteData
   , tsTest   :: ConformanceTest blk t
   }
 
+instance Contravariant (TestSuiteData blk) where
+  contramap f tsd@TestSuiteData{tsTest} = tsd { tsTest = contramap f tsTest }
+
+
 -- | A @TestSuite blk key t@ contains one 'ConformanceTest'@blk t@ for each @key@.
 newtype TestSuite blk key t = TestSuite (Map key (TestSuiteData blk t))
+
+instance Contravariant (TestSuite blk key) where
+  contramap f (TestSuite m) = TestSuite (fmap (contramap f) m)
+
 
 -- | Build a 'TestSuite' by looking 'at' 'TestSuiteData', allowing to preserve the
 -- hierarchical structure of a previously constructed 'TestSuite'.
