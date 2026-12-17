@@ -228,31 +228,13 @@ library unstable-consensus-conformance-testlib
   hs-source-dirs: test/consensus-test
   exposed-modules:
     Test.Consensus.BlockTree
-    Test.Consensus.BlockTree.Tests
-    Test.Consensus.GSM
-    Test.Consensus.GSM.Model
     Test.Consensus.Genesis.Setup
     Test.Consensus.Genesis.Setup.Classifiers
     Test.Consensus.Genesis.Setup.GenChains
     Test.Consensus.Genesis.ShrinkIndex
-    Test.Consensus.Genesis.Tests
-    Test.Consensus.Genesis.Tests.CSJ
-    Test.Consensus.Genesis.Tests.DensityDisconnect
-    Test.Consensus.Genesis.Tests.LoE
-    Test.Consensus.Genesis.Tests.LoP
-    Test.Consensus.Genesis.Tests.LongRangeAttack
-    Test.Consensus.Genesis.Tests.Uniform
     Test.Consensus.Genesis.TestSuite
-    Test.Consensus.Genesis.TestSuite.All
     Test.Consensus.Genesis.TestSuite.SmallKey
-    Test.Consensus.Genesis.TestSuite.SmallKey.Tests
-    Test.Consensus.Genesis.TestSuite.Tests
-    Test.Consensus.HardFork.Combinator
-    Test.Consensus.HardFork.Combinator.A
-    Test.Consensus.HardFork.Combinator.B
-    Test.Consensus.IOSimQSM.Test.StateMachine.Sequential
     Test.Consensus.Network.AnchoredFragment.Extras
-    Test.Consensus.Node
     Test.Consensus.OrphanInstances
     Test.Consensus.PeerSimulator.BlockFetch
     Test.Consensus.PeerSimulator.CSJInvariants
@@ -267,22 +249,15 @@ library unstable-consensus-conformance-testlib
     Test.Consensus.PeerSimulator.ScheduledServer
     Test.Consensus.PeerSimulator.StateDiagram
     Test.Consensus.PeerSimulator.StateView
-    Test.Consensus.PeerSimulator.Tests
-    Test.Consensus.PeerSimulator.Tests.LinkedThreads
     Test.Consensus.PeerSimulator.Tests.Rollback
-    Test.Consensus.PeerSimulator.Tests.Timeouts
     Test.Consensus.PeerSimulator.Trace
     Test.Consensus.PointSchedule
     Test.Consensus.PointSchedule.NodeState
     Test.Consensus.PointSchedule.Peers
     Test.Consensus.PointSchedule.Shrinking
-    Test.Consensus.PointSchedule.Shrinking.Tests
     Test.Consensus.PointSchedule.SinglePeer
     Test.Consensus.PointSchedule.SinglePeer.Indices
-    Test.Consensus.PointSchedule.Tests
     Test.Consensus.Serialize
-    Test.Consensus.Serialize.Tests
-    Test.Util.PartialAccessors
     Test.Util.TersePrinting
 
   build-depends:

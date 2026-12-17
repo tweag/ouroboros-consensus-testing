@@ -21,9 +21,9 @@ import qualified Test.Consensus.Genesis.Tests.LongRangeAttack as LongRangeAttack
 import qualified Test.Consensus.Genesis.Tests.LoP as LoP
 import qualified Test.Consensus.Genesis.Tests.Uniform as Uniform
 import           Test.Consensus.Genesis.TestSuite
+import           Test.Consensus.PeerSimulator.StateView (Internals)
 import           Test.Tasty
 import           Test.Util.TestBlock (TestBlock)
-import           Test.Consensus.PeerSimulator.StateView (Internals)
 
 tests :: TestTree
 tests =

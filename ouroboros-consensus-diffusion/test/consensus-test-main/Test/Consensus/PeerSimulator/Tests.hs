@@ -15,12 +15,12 @@ import           Ouroboros.Consensus.Block.Abstract (HasHeader, Header,
 import           Ouroboros.Consensus.Util.Condense (Condense)
 import           Test.Consensus.Genesis.Setup
 import           Test.Consensus.Genesis.TestSuite
+import           Test.Consensus.PeerSimulator.StateView (Internals)
 import qualified Test.Consensus.PeerSimulator.Tests.LinkedThreads as LinkedThreads
 import qualified Test.Consensus.PeerSimulator.Tests.Rollback as Rollback
 import qualified Test.Consensus.PeerSimulator.Tests.Timeouts as Timeouts
 import           Test.Tasty
 import           Test.Util.TestBlock (TestBlock)
-import           Test.Consensus.PeerSimulator.StateView (Internals)
 
 tests :: TestTree
 tests = testGroup "PeerSimulator" $ toTestTree @TestBlock testSuite
