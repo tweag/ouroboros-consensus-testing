@@ -22,17 +22,12 @@ data TestKey = Genesis !Genesis.TestKey
              | PeerSimulator !PeerSimulator.TestKey
   deriving stock (Show, Eq, Ord, Generic)
   deriving SmallKey via Generically TestKey
+  deriving (ToJSON, FromJSON) via WrappedKeyType TestKey
 
 instance KeyType TestKey where
   toKey = \case
     Genesis k -> superKey "Genesis" k
     PeerSimulator k -> superKey "PeerSimulator" k
-
-instance ToJSON TestKey where
-  toJSON = toJSONKeyType
-
-instance FromJSON TestKey where
-  parseJSON = parseJSONKeyType
 
 -- | The test suite containing all conformance tests.
 testSuite ::
