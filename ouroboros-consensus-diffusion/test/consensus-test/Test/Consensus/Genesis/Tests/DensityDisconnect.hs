@@ -100,7 +100,7 @@ testSuite ::
   ( HasHeader blk
   , IssueTestBlock blk
   , Ord blk
-  ) => TestSuite blk (Internals blk) TestKey
+  ) => TestSuite blk TestKey (Internals blk)
 testSuite = group "density disconnect" $ newTestSuite $ \case
   TriggersChainSelection -> testDensityDisconnectTriggersChainSel
 

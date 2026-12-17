@@ -77,7 +77,7 @@ testSuite ::
   , Condense (Header blk)
   , Eq (Header blk)
   ) =>
-  TestSuite blk (Internals blk) TestKey
+  TestSuite blk TestKey (Internals blk)
 testSuite =
   let keyToFlags :: TestKey -> (WithAdversariesFlag, NumHonestSchedulesFlag)
       keyToFlags = \case

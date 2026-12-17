@@ -49,7 +49,7 @@ testSuite ::
    (HasHeader blk
   , GetHeader blk
   , IssueTestBlock blk
-  ) => TestSuite blk (Internals blk) TestKey
+  ) => TestSuite blk TestKey (Internals blk)
 testSuite = group "long range attack" $ newTestSuite $ \case
   -- NOTE: We want to keep this test to show that Praos is vulnerable to this
   -- attack but Genesis is not. This requires to first fix it as mentioned

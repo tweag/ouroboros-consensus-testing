@@ -44,7 +44,7 @@ testSuite ::
   , HasHeader blk
   , IssueTestBlock blk
   , Ord blk
-  ) => TestSuite blk (Internals blk) TestKey
+  ) => TestSuite blk TestKey (Internals blk)
 testSuite = mkTestSuite $ \case
   Genesis k -> at Genesis.testSuite k
   PeerSimulator k -> at PeerSimulator.testSuite k

@@ -45,7 +45,7 @@ testSuite ::
   , Condense (HeaderHash blk)
   , Condense (Header blk)
   , Eq blk
-  ) => TestSuite blk (Internals blk) TestKey
+  ) => TestSuite blk TestKey (Internals blk)
 testSuite = mkTestSuite $ \case
   LinkedThreads k -> at LinkedThreads.testSuite k
   Rollback k -> at Rollback.testSuite k

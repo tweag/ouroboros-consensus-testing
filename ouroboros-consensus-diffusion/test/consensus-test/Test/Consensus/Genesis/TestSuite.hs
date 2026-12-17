@@ -141,8 +141,8 @@ data TestSuiteData blk t = TestSuiteData
   , tsTest   :: ConformanceTest blk t
   }
 
--- | A @TestSuite blk t key@ contains one 'ConformanceTest'@blk t@ for each @key@.
-newtype TestSuite blk t key = TestSuite (Map key (TestSuiteData blk t))
+-- | A @TestSuite blk key t@ contains one 'ConformanceTest'@blk t@ for each @key@.
+newtype TestSuite blk key t = TestSuite (Map key (TestSuiteData blk t))
 
 -- | Build a 'TestSuite' by looking 'at' 'TestSuiteData', allowing to preserve the
 -- hierarchical structure of a previously constructed 'TestSuite'.
@@ -151,7 +151,7 @@ newtype TestSuite blk t key = TestSuite (Map key (TestSuiteData blk t))
 --
 mkTestSuite :: (Ord key, SmallKey key)
                  => (key -> TestSuiteData blk t)
-                 -> TestSuite blk t key
+                 -> TestSuite blk key t
 mkTestSuite toData =
   TestSuite . Map.fromList . fmap ((,) <$> id <*> toData) $ getAllKeys
 
@@ -162,7 +162,7 @@ mkTestSuite toData =
 --
 newTestSuite :: (Ord key, SmallKey key)
             => (key -> ConformanceTest blk t)
-            -> TestSuite blk t key
+            -> TestSuite blk key t
 newTestSuite toConformanceTest =
   let toData k = TestSuiteData { tsPrefix = []
                                , tsTest = toConformanceTest k
@@ -188,7 +188,7 @@ newTestSuite toConformanceTest =
 -- aggregated into higher order types to define hierarchical 'TestSuite's
 -- by means of 'mkTestSuite' and 'at'.
 
-at :: Ord key => TestSuite blk t key -> key ->  TestSuiteData blk t
+at :: Ord key => TestSuite blk key t -> key ->  TestSuiteData blk t
 at (TestSuite m) k = case Map.lookup k m of
   Just t  -> t
   Nothing -> error "TestSuite.at: Impossible! A TestSuite is a total map."
@@ -198,12 +198,12 @@ getTest = tsTest
 
 -- | Appends the given string to the prefix of all tests in the 'TestSuite',
 -- effectively grouping them on a `TestTree` of the given name when compiled.
-group :: String -> TestSuite blk t key -> TestSuite blk t key
+group :: String -> TestSuite blk key t -> TestSuite blk key t
 group name = grouping (const name)
 
 -- | A more general version of 'group' that allows to group tests by a key
 -- specific prefix.
-grouping :: (key -> String) -> TestSuite blk t key -> TestSuite blk t key
+grouping :: (key -> String) -> TestSuite blk key t -> TestSuite blk key t
 grouping f (TestSuite m) =
   TestSuite $
     Map.mapWithKey
@@ -211,7 +211,7 @@ grouping f (TestSuite m) =
       m
 
 -- | Produce the list of test keys contained in a 'TestSuite'.
-suiteKeys :: TestSuite blk t key -> [key]
+suiteKeys :: TestSuite blk key t -> [key]
 suiteKeys (TestSuite m) = Map.keys m
 
 {-------------------------------------------------------------------------------
@@ -263,7 +263,7 @@ toTestTree ::
   , Terse blk
   , Condense (NodeState blk)
   ) =>
-  TestSuite blk (Internals blk) key -> [TestTree]
+  TestSuite blk key (Internals blk) -> [TestTree]
 toTestTree (TestSuite m) =
   render $ mconcat $ do
     TestSuiteData {tsPrefix, tsTest} <- toList m

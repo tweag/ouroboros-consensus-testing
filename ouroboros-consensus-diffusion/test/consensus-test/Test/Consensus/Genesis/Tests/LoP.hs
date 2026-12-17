@@ -75,7 +75,7 @@ testSuite ::
   , HasHeader (Header blk)
   , IssueTestBlock blk
   , Ord blk
-  ) => TestSuite blk (Internals blk) TestKey
+  ) => TestSuite blk TestKey (Internals blk)
 testSuite = group "LoP" $ newTestSuite $ \case
   WaitJustEnoughUntilEmpty -> testWait "wait just enough" False
   WaitTooMuchUntilEmpty -> testWait "wait too much" True

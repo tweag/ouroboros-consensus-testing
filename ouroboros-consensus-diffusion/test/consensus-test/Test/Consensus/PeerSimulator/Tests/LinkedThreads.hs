@@ -55,7 +55,7 @@ testSuite ::
   ( IssueTestBlock blk
   , AF.HasHeader blk
   , Eq blk
-  ) => TestSuite blk (Internals blk) TestKey
+  ) => TestSuite blk TestKey (Internals blk)
 testSuite = group "ChainSync kills BlockFetch" . newTestSuite $ \case
   ChainSyncKillsBlockFetch -> testChainSyncKillsBlockFetch
 

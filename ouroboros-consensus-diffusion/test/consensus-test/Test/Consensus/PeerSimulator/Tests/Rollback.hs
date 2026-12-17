@@ -58,7 +58,7 @@ testSuite ::
   , AF.HasHeader blk
   , AF.HasHeader (Header blk)
   , Eq blk
-  ) => TestSuite blk (Internals blk) TestKey
+  ) => TestSuite blk TestKey (Internals blk)
 testSuite = group "rollback" . newTestSuite $ \case
   CanRollback -> testRollback
   CannotRollback -> testCannotRollback

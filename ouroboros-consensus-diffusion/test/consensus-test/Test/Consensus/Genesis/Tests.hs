@@ -57,7 +57,7 @@ testSuite ::
   , Condense (Header blk)
   , Ord blk
   , Eq (Header blk)
-  ) => TestSuite blk (Internals blk) TestKey
+  ) => TestSuite blk TestKey (Internals blk)
 testSuite = mkTestSuite $ \case
   Uniform k -> at Uniform.testSuite k
   CSJ k -> at CSJ.testSuite k

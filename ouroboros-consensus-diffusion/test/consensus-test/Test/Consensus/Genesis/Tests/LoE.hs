@@ -58,7 +58,7 @@ testSuite ::
   ( HasHeader blk
   , HasHeader (Header blk)
   , IssueTestBlock blk
-  ) => TestSuite blk (Internals blk) TestKey
+  ) => TestSuite blk TestKey (Internals blk)
 testSuite = group "LoE" $ newTestSuite $ \case
   AdversaryDoesNotHitTimeouts ->
     testAdversaryHitsTimeouts "adversary does not hit timeouts" False

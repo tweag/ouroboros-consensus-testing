@@ -61,7 +61,7 @@ testSuite ::
   , AF.HasHeader (Header blk)
   , Condense (HeaderHash blk)
   , Condense (Header blk)
-  ) => TestSuite blk (Internals blk) TestKey
+  ) => TestSuite blk TestKey (Internals blk)
 testSuite = group "timeouts" . newTestSuite $ \case
   DoesTimeout -> testTimeouts "does time out" True
   DoesNotTimeout -> testTimeouts "does not time out" False
