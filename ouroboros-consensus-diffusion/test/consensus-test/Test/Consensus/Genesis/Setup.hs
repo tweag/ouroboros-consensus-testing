@@ -27,6 +27,7 @@ import           Control.Monad.Class.MonadAsync
 import           Control.Monad.IOSim (IOSim, runSimStrictShutdown)
 import           Control.Tracer (debugTracer, traceWith)
 import qualified Data.Aeson as Aeson
+import           Data.Functor.Contravariant (Contravariant (..))
 import           Data.Maybe (mapMaybe)
 import           Data.Word (Word8)
 import           Ouroboros.Consensus.Block.Abstract (ChainHash (..),
@@ -104,6 +105,12 @@ data ConformanceTest blk t = ConformanceTest
     -- cromulent with the current code. The version must be incremented every
     -- time the generator, shrinker, or configuration is changed.
   }
+
+instance Contravariant (ConformanceTest blk) where
+  contramap f ct@ConformanceTest{ctShrinker, ctProperty} =
+    ct { ctShrinker = \gt -> ctShrinker gt . fmap f
+       , ctProperty = \gt -> ctProperty gt . fmap f
+       }
 
 -- | A 'ConformanceTest' field type for the adjustment of required number of test runs.
 newtype AdjustTestCount = AdjustTestCount (Int -> Int)
