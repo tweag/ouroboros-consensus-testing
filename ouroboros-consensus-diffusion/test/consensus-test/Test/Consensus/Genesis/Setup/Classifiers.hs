@@ -34,7 +34,7 @@ import           Test.Consensus.BlockTree (BlockTree (..), BlockTreeBranch (..),
                      isAncestorOf)
 import           Test.Consensus.Network.AnchoredFragment.Extras (slotLength)
 import           Test.Consensus.PeerSimulator.StateView
-                     (PeerSimulatorResult (..), StateView (..), pscrToException)
+                     (PeerSimulatorResult (..), pscrToException, svPeerSimulatorResults, Internals)
 import           Test.Consensus.PointSchedule
 import           Test.Consensus.PointSchedule.Peers (PeerId (..), Peers (..))
 import           Test.Consensus.PointSchedule.SinglePeer (SchedulePoint (..))
@@ -146,7 +146,7 @@ data ResultClassifiers =
 nullResultClassifier :: ResultClassifiers
 nullResultClassifier = ResultClassifiers 0 0 0 0
 
-resultClassifiers :: GenesisTestFull blk -> RunGenesisTestResult blk -> ResultClassifiers
+resultClassifiers :: GenesisTestFull blk -> RunGenesisTestResult blk (Internals blk) -> ResultClassifiers
 resultClassifiers GenesisTest{gtSchedule} RunGenesisTestResult{rgtrStateView} =
   if adversariesCount > 0
     then ResultClassifiers {
@@ -157,7 +157,7 @@ resultClassifiers GenesisTest{gtSchedule} RunGenesisTestResult{rgtrStateView} =
       }
     else nullResultClassifier
   where
-    StateView{svPeerSimulatorResults} = rgtrStateView
+    results = svPeerSimulatorResults rgtrStateView
 
     adversaries :: [PeerId]
     adversaries = fmap AdversarialPeer $ Map.keys $ adversarialPeers $ psSchedule gtSchedule
@@ -170,7 +170,7 @@ resultClassifiers GenesisTest{gtSchedule} RunGenesisTestResult{rgtrStateView} =
         HonestPeer _ -> Nothing
         pid          -> (pid,) <$> pscrToException pseResult
       )
-      svPeerSimulatorResults
+      results
 
     adversariesSurvivedC = fromIntegral $ length $ filter
       (\pid -> not $ pid `elem` map fst adversariesExceptions)

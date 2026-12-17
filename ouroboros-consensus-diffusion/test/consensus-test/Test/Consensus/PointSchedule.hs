@@ -93,7 +93,7 @@ import           System.Random.Stateful (STGenM, StatefulGen, runSTGen_)
 import           Test.Consensus.BlockTree (BlockTree (..), BlockTreeBranch (..),
                      allFragments, deforestBlockTree, prettyBlockTree)
 import           Test.Consensus.OrphanInstances ()
-import           Test.Consensus.PeerSimulator.StateView (StateView)
+import           Test.Consensus.PeerSimulator.StateView (StateView, Internals)
 import           Test.Consensus.PointSchedule.NodeState (NodeState (..),
                      genesisNodeState)
 import           Test.Consensus.PointSchedule.Peers (Peer (..), PeerId,
@@ -580,9 +580,9 @@ data GenesisTest blk schedule = GenesisTest
 type GenesisTestFull blk = GenesisTest blk (PointSchedule blk)
 
 -- | All the data describing the result of a test
-data RunGenesisTestResult blk = RunGenesisTestResult
+data RunGenesisTestResult blk t = RunGenesisTestResult
   { rgtrTrace     :: String,
-    rgtrStateView :: StateView blk
+    rgtrStateView :: StateView blk t
   }
 
 prettyGenesisTest :: (HasHeader blk, Terse blk) => (schedule -> [String]) -> GenesisTest blk schedule -> [String]

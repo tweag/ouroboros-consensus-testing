@@ -20,6 +20,7 @@ import qualified Test.Consensus.PeerSimulator.Tests.Rollback as Rollback
 import qualified Test.Consensus.PeerSimulator.Tests.Timeouts as Timeouts
 import           Test.Tasty
 import           Test.Util.TestBlock (TestBlock)
+import           Test.Consensus.PeerSimulator.StateView (Internals)
 
 tests :: TestTree
 tests = testGroup "PeerSimulator" $ toTestTree @TestBlock testSuite
@@ -44,7 +45,7 @@ testSuite ::
   , Condense (HeaderHash blk)
   , Condense (Header blk)
   , Eq blk
-  ) => TestSuite blk TestKey
+  ) => TestSuite blk TestKey (Internals blk)
 testSuite = mkTestSuite $ \case
   LinkedThreads k -> at LinkedThreads.testSuite k
   Rollback k -> at Rollback.testSuite k

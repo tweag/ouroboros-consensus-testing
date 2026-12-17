@@ -33,7 +33,7 @@ import           Test.Consensus.Genesis.Tests.Uniform (genUniformSchedulePoints)
 import           Test.Consensus.Genesis.TestSuite
 import           Test.Consensus.PeerSimulator.Run (SchedulerConfig (..),
                      defaultSchedulerConfig)
-import           Test.Consensus.PeerSimulator.StateView (StateView (..))
+import           Test.Consensus.PeerSimulator.StateView (Internals, svTrace)
 import           Test.Consensus.PeerSimulator.Trace (TraceEvent (..))
 import           Test.Consensus.PointSchedule
 import qualified Test.Consensus.PointSchedule.Peers as Peers
@@ -76,7 +76,7 @@ testSuite ::
   , Condense (Header blk)
   , Eq (Header blk)
   ) =>
-  TestSuite blk TestKey
+  TestSuite blk TestKey (Internals blk)
 testSuite =
   let keyToFlags :: TestKey -> (WithAdversariesFlag, NumHonestSchedulesFlag)
       keyToFlags = \case
@@ -130,7 +130,7 @@ testCsj :: forall blk.
   , Ord blk
   , Condense (Header blk)
   , Eq (Header blk)
-  ) => String -> WithAdversariesFlag -> NumHonestSchedulesFlag -> ConformanceTest blk
+  ) => String -> WithAdversariesFlag -> NumHonestSchedulesFlag -> ConformanceTest blk (Internals blk)
 testCsj description adversariesFlag numHonestSchedules =
   -- TODO(isovector): unsafePerformIO is not the right tool here, but making
   -- this is a big change otherwise, and I want to verify that this approach
@@ -170,7 +170,7 @@ testCsj description adversariesFlag numHonestSchedules =
 
         shrinkPeerSchedules
 
-        ( \gt StateView{svTrace} ->
+        ( \gt sv ->
             let
               -- The list of 'TraceDownloadedHeader' events that are not newer than
               -- jumpSize from the tip of the chain. These are the ones that we
@@ -184,7 +184,7 @@ testCsj description adversariesFlag numHonestSchedules =
                       -> Just (pid, hdr)
                     _ -> Nothing
                   )
-                  svTrace
+                  (svTrace sv)
               -- We receive headers at most once from honest peer. The only
               -- exception is when an honest peer gets to be the objector, until an
               -- adversary dies, and then the dynamo. In that specific case, we
