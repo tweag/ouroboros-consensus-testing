@@ -83,14 +83,14 @@ newtype TestVersion = TestVersion Word8
 -- | Contains all necessary data to run a 'GenesisTest'.
 -- It is defined to reify the testing infrastructure for
 -- the conformance @testgen@ executable.
-data ConformanceTest blk = ConformanceTest
+data ConformanceTest blk t = ConformanceTest
   { ctGenerator       :: Gen (GenesisTestFull blk)
     -- ^ The test generator.
   , ctSchedulerConfig :: SchedulerConfig
     -- ^ Peer simulator scheduler configuration.
-  , ctShrinker        :: (GenesisTestFull blk -> StateView blk -> [GenesisTestFull blk])
+  , ctShrinker        :: (GenesisTestFull blk -> [GenesisTestFull blk])
     -- ^ A shrinker allowed to inspect the output value of a test.
-  , ctProperty        :: GenesisTestFull blk -> StateView blk -> Property
+  , ctProperty        :: GenesisTestFull blk -> StateView blk t -> Property
     -- ^ The property to test.
   , ctAdjustTestCount :: AdjustTestCount
     -- ^ Adjust the default number of test runs to check the property.

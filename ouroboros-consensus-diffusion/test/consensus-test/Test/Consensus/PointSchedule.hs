@@ -580,10 +580,11 @@ data GenesisTest blk schedule = GenesisTest
 type GenesisTestFull blk = GenesisTest blk (PointSchedule blk)
 
 -- | All the data describing the result of a test
-data RunGenesisTestResult blk = RunGenesisTestResult
+data RunGenesisTestResult blk t = RunGenesisTestResult
   { rgtrTrace     :: String,
-    rgtrStateView :: StateView blk
+    rgtrStateView :: StateView blk t
   }
+  deriving Functor
 
 prettyGenesisTest :: (HasHeader blk, Terse blk) => (schedule -> [String]) -> GenesisTest blk schedule -> [String]
 prettyGenesisTest prettySchedule genesisTest =

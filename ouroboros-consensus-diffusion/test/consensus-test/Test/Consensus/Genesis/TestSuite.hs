@@ -130,18 +130,18 @@ superKey name x = makeKey name <> toKey x
   TestSuite API
 -------------------------------------------------------------------------------}
 
-data TestSuiteData blk = TestSuiteData
+data TestSuiteData blk t = TestSuiteData
   { -- | A prefix representing a path through the test group tree.
     -- The convention is to nest by appending, i.e. the head of the prefix
     -- corresponds to the top-level test group.
     tsPrefix :: [String]
 
     -- | The test itself.
-  , tsTest   :: ConformanceTest blk
+  , tsTest   :: ConformanceTest blk t
   }
 
--- | A @TestSuite blk key@ contains one 'ConformanceTest'@blk@ for each @key@.
-newtype TestSuite blk key = TestSuite (Map key (TestSuiteData blk))
+-- | A @TestSuite blk key t@ contains one 'ConformanceTest'@blk t@ for each @key@.
+newtype TestSuite blk key t = TestSuite (Map key (TestSuiteData blk t))
 
 -- | Build a 'TestSuite' by looking 'at' 'TestSuiteData', allowing to preserve the
 -- hierarchical structure of a previously constructed 'TestSuite'.
