@@ -1,3 +1,4 @@
+{-# LANGUAGE DeriveFunctor #-}
 {-# LANGUAGE FlexibleContexts #-}
 {-# LANGUAGE FlexibleInstances #-}
 {-# LANGUAGE LambdaCase #-}
@@ -5,7 +6,8 @@
 {-# LANGUAGE UndecidableInstances #-}
 
 module Test.Consensus.PeerSimulator.StateView (
-    PeerSimulatorComponent (..)
+    Internals (..)
+  , PeerSimulatorComponent (..)
   , PeerSimulatorComponentResult (..)
   , PeerSimulatorResult (..)
   , StateView (..)
@@ -16,6 +18,8 @@ module Test.Consensus.PeerSimulator.StateView (
   , pscrToException
   , snapshotStateView
   , stateViewTracersWithInitial
+  , svPeerSimulatorResults
+  , svTrace
   ) where
 
 import           Control.Tracer (Tracer, traceWith)
@@ -139,25 +143,42 @@ instance (StandardHash blk, Show blk, Show (Header blk)) => CondenseList (PeerSi
 -- (for instance the fragment that is selected by the ChainDB) but also
 -- information about the mocked peers (for instance the exceptions raised in the
 -- mocked ChainSync server threads).
-data StateView blk = StateView {
-    svSelectedChain        :: AnchoredFragment (Header blk),
-    svPeerSimulatorResults :: [PeerSimulatorResult blk],
+data StateView blk t = StateView {
+    svSelectedChain :: AnchoredFragment (Header blk),
     -- | This field holds the most recent point in the selection (incl. anchor)
     -- for which we have a full block (not just a header).
-    svTipBlock             :: Maybe blk,
+    svTipBlock      :: Maybe blk,
+    -- | Internal information about the simulation, see 'Internals'.
+    svInternals     :: t
+  }
+  deriving Functor
+
+-- | Internal information about the peer simulator run.
+data Internals blk = Internals {
+    iPeerSimulatorResults :: [PeerSimulatorResult blk],
     -- | List of all TraceEvent that have been sent during the simulation.
-    svTrace                :: [TraceEvent blk]
+    iTrace                :: [TraceEvent blk]
   }
 
-instance Condense (StateView TestBlock) where
-  condense StateView {svSelectedChain, svPeerSimulatorResults, svTipBlock} =
+svPeerSimulatorResults :: StateView blk (Internals blk) -> [PeerSimulatorResult blk]
+svPeerSimulatorResults = iPeerSimulatorResults . svInternals
+
+svTrace :: StateView blk (Internals blk) -> [TraceEvent blk]
+svTrace = iTrace . svInternals
+
+instance Condense t => Condense (StateView TestBlock t) where
+  condense StateView {svSelectedChain, svTipBlock, svInternals} =
     "SelectedChain: " ++ terseHFragment svSelectedChain ++ "\n"
     ++ "TipBlock: " ++ terseMaybe terseBlock svTipBlock ++ "\n"
-    ++ "PeerSimulatorResults:\n" ++ unlines (fmap ("  - " ++) $ condenseList $ sort svPeerSimulatorResults)
+    ++ condense svInternals
+
+instance (StandardHash blk, Show blk, Show (Header blk)) => Condense (Internals blk) where
+  condense Internals {iPeerSimulatorResults} =
+    "PeerSimulatorResults:\n" ++ unlines (fmap ("  - " ++) $ condenseList $ sort iPeerSimulatorResults)
 
 -- | Return the list of peer ids for all peers whose ChainSync thread or
 -- BlockFetch thread was terminated.
-collectDisconnectedPeers :: StateView blk -> [PeerId]
+collectDisconnectedPeers :: StateView blk (Internals blk) -> [PeerId]
 collectDisconnectedPeers stateView = nubOrd $
     map psePeerId (svPeerSimulatorResults stateView)
 
@@ -174,10 +195,10 @@ data StateViewTracers blk m = StateViewTracers {
 -- | Helper to get exceptions from a StateView.
 exceptionsByComponent ::
   PeerSimulatorComponent ->
-  StateView blk ->
+  StateView blk (Internals blk) ->
   [SomeException]
-exceptionsByComponent component StateView{svPeerSimulatorResults} =
-  mapMaybe (matchComponent component) $ pseResult <$> svPeerSimulatorResults
+exceptionsByComponent component sv =
+  mapMaybe (matchComponent component) $ pseResult <$> svPeerSimulatorResults sv
   where
     matchComponent :: PeerSimulatorComponent -> PeerSimulatorComponentResult blk -> Maybe SomeException
     matchComponent = \case
@@ -226,10 +247,11 @@ snapshotStateView ::
   IOLike m =>
   StateViewTracers blk m ->
   ChainDB m blk ->
-  m (StateView blk)
+  m (StateView blk (Internals blk))
 snapshotStateView StateViewTracers{svtGetPeerSimulatorResults, svtGetTracerTrace} chainDb = do
-  svPeerSimulatorResults <- svtGetPeerSimulatorResults
-  svTrace <- svtGetTracerTrace
+  iPeerSimulatorResults <- svtGetPeerSimulatorResults
+  iTrace <- svtGetTracerTrace
   svSelectedChain <- atomically $ ChainDB.getCurrentChain chainDb
   svTipBlock <- ChainDB.getTipBlock chainDb
-  pure StateView {svSelectedChain, svPeerSimulatorResults, svTipBlock, svTrace}
+  let svInternals = Internals {iPeerSimulatorResults, iTrace}
+  pure StateView {svSelectedChain, svTipBlock, svInternals}
