@@ -77,7 +77,7 @@ testSuite ::
   , HasHeader (Header blk)
   , IssueTestBlock blk
   , Ord blk
-  ) => TestSuite blk TestKey
+  ) => TestSuite blk TestKey (Internals blk)
 testSuite = group "LoP" $ newTestSuite $ \case
   WaitJustEnoughUntilEmpty -> testWait "wait just enough" False
   WaitTooMuchUntilEmpty -> testWait "wait too much" True
@@ -98,7 +98,7 @@ testWait ::
   ( HasHeader blk
   , IssueTestBlock blk
   , Ord blk
-  ) => String -> Bool -> ConformanceTest blk
+  ) => String -> Bool -> ConformanceTest blk (Internals blk)
 testWait description mustTimeout =
   mkConformanceTest description (TestVersion 0) adjustTestCount
 
@@ -151,7 +151,7 @@ testWaitBehindForecastHorizon ::
   ( HasHeader blk
   , IssueTestBlock blk
   , Ord blk
-  ) => ConformanceTest blk
+  ) => ConformanceTest blk (Internals blk)
 testWaitBehindForecastHorizon =
   mkConformanceTest "wait behind forecast horizon" (TestVersion 0) adjustTestCount adjustMaxSize
 
@@ -206,7 +206,7 @@ testServe ::
   ( HasHeader blk
   , IssueTestBlock blk
   , Ord blk
-  ) => String -> Bool -> ConformanceTest blk
+  ) => String -> Bool -> ConformanceTest blk (Internals blk)
 testServe description mustTimeout =
   mkConformanceTest description (TestVersion 0) adjustTestCount adjustMaxSize
 
@@ -268,7 +268,7 @@ testDelayAttack ::
   , HasHeader (Header blk)
   , IssueTestBlock blk
   ) =>
-  String -> Bool -> ConformanceTest blk
+  String -> Bool -> ConformanceTest blk (Internals blk)
 testDelayAttack description lopEnabled =
   mkConformanceTest description (TestVersion 0) adjustTestCount adjustMaxSize
 
