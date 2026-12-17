@@ -228,31 +228,13 @@ library unstable-consensus-conformance-testlib
   hs-source-dirs: test/consensus-test
   exposed-modules:
     Test.Consensus.BlockTree
-    Test.Consensus.BlockTree.Tests
-    Test.Consensus.GSM
-    Test.Consensus.GSM.Model
     Test.Consensus.Genesis.Setup
     Test.Consensus.Genesis.Setup.Classifiers
     Test.Consensus.Genesis.Setup.GenChains
     Test.Consensus.Genesis.ShrinkIndex
-    Test.Consensus.Genesis.Tests
-    Test.Consensus.Genesis.Tests.CSJ
-    Test.Consensus.Genesis.Tests.DensityDisconnect
-    Test.Consensus.Genesis.Tests.LoE
-    Test.Consensus.Genesis.Tests.LoP
-    Test.Consensus.Genesis.Tests.LongRangeAttack
-    Test.Consensus.Genesis.Tests.Uniform
     Test.Consensus.Genesis.TestSuite
-    Test.Consensus.Genesis.TestSuite.All
     Test.Consensus.Genesis.TestSuite.SmallKey
-    Test.Consensus.Genesis.TestSuite.SmallKey.Tests
-    Test.Consensus.Genesis.TestSuite.Tests
-    Test.Consensus.HardFork.Combinator
-    Test.Consensus.HardFork.Combinator.A
-    Test.Consensus.HardFork.Combinator.B
-    Test.Consensus.IOSimQSM.Test.StateMachine.Sequential
     Test.Consensus.Network.AnchoredFragment.Extras
-    Test.Consensus.Node
     Test.Consensus.OrphanInstances
     Test.Consensus.PeerSimulator.BlockFetch
     Test.Consensus.PeerSimulator.CSJInvariants
@@ -267,46 +249,33 @@ library unstable-consensus-conformance-testlib
     Test.Consensus.PeerSimulator.ScheduledServer
     Test.Consensus.PeerSimulator.StateDiagram
     Test.Consensus.PeerSimulator.StateView
-    Test.Consensus.PeerSimulator.Tests
-    Test.Consensus.PeerSimulator.Tests.LinkedThreads
     Test.Consensus.PeerSimulator.Tests.Rollback
-    Test.Consensus.PeerSimulator.Tests.Timeouts
     Test.Consensus.PeerSimulator.Trace
     Test.Consensus.PointSchedule
     Test.Consensus.PointSchedule.NodeState
     Test.Consensus.PointSchedule.Peers
     Test.Consensus.PointSchedule.Shrinking
-    Test.Consensus.PointSchedule.Shrinking.Tests
     Test.Consensus.PointSchedule.SinglePeer
     Test.Consensus.PointSchedule.SinglePeer.Indices
-    Test.Consensus.PointSchedule.Tests
     Test.Consensus.Serialize
-    Test.Consensus.Serialize.Tests
-    Test.Util.PartialAccessors
     Test.Util.TersePrinting
 
   build-depends:
     QuickCheck,
     aeson,
     base,
-    binary,
-    bytestring,
     cardano-crypto-class ^>=2.2,
     cardano-ledger-core,
-    cardano-slotting:{cardano-slotting, testlib},
+    cardano-slotting,
     cardano-strict-containers,
     checkers,
     comonad,
     containers,
     contra-tracer,
-    directory,
-    extra ^>=1.8,
-    fs-api ^>=0.3,
     fs-sim ^>=0.3,
     hashable,
     io-classes,
     io-sim,
-    mempack,
     monoidal-containers ^>=0.6,
     mtl,
     nothunks,
@@ -315,29 +284,16 @@ library unstable-consensus-conformance-testlib
     ouroboros-network,
     ouroboros-network-api,
     ouroboros-network-framework,
-    ouroboros-network-mock,
     ouroboros-network-protocols,
-    pretty-show,
-    quickcheck-state-machine:no-vendored-treediff,
-    quiet,
     random,
     resource-registry,
-    serialise,
     si-timers,
-    sop-core,
-    sop-extras,
-    strict-checked-vars,
-    strict-sop-core,
     strict-stm,
     tasty,
-    tasty-hunit,
     tasty-quickcheck,
-    temporary,
     text,
     time,
-    tree-diff,
     typed-protocols,
-    unstable-diffusion-testlib,
     vector,
 
 test-suite consensus-test
@@ -345,9 +301,74 @@ test-suite consensus-test
   type: exitcode-stdio-1.0
   hs-source-dirs: test/consensus-test-main
   main-is: Main.hs
+  other-modules:
+    Test.Consensus.BlockTree.Tests
+    Test.Consensus.GSM
+    Test.Consensus.GSM.Model
+    Test.Consensus.Genesis.Tests
+    Test.Consensus.Genesis.Tests.CSJ
+    Test.Consensus.Genesis.Tests.DensityDisconnect
+    Test.Consensus.Genesis.Tests.LoE
+    Test.Consensus.Genesis.Tests.LoP
+    Test.Consensus.Genesis.Tests.LongRangeAttack
+    Test.Consensus.Genesis.Tests.Uniform
+    Test.Consensus.Genesis.TestSuite.All
+    Test.Consensus.Genesis.TestSuite.SmallKey.Tests
+    Test.Consensus.Genesis.TestSuite.Tests
+    Test.Consensus.HardFork.Combinator
+    Test.Consensus.HardFork.Combinator.A
+    Test.Consensus.HardFork.Combinator.B
+    Test.Consensus.IOSimQSM.Test.StateMachine.Sequential
+    Test.Consensus.Node
+    Test.Consensus.PeerSimulator.Tests
+    Test.Consensus.PeerSimulator.Tests.LinkedThreads
+    Test.Consensus.PeerSimulator.Tests.Timeouts
+    Test.Consensus.PointSchedule.Shrinking.Tests
+    Test.Consensus.PointSchedule.Tests
+    Test.Consensus.Serialize.Tests
+    Test.Util.PartialAccessors
 
   build-depends:
+    QuickCheck,
+    aeson,
     base,
-    ouroboros-consensus:unstable-consensus-testlib,
+    binary,
+    bytestring,
+    cardano-ledger-core,
+    cardano-slotting:{cardano-slotting, testlib},
+    cardano-strict-containers,
+    containers,
+    contra-tracer,
+    directory,
+    extra ^>=1.8,
+    fs-api ^>=0.3,
+    fs-sim ^>=0.3,
+    io-classes,
+    io-sim,
+    mempack,
+    mtl,
+    nothunks,
+    ouroboros-consensus:{ouroboros-consensus, unstable-consensus-testlib},
+    ouroboros-consensus-diffusion,
+    ouroboros-network-api,
+    ouroboros-network-framework,
+    ouroboros-network-mock,
+    ouroboros-network-protocols,
+    pretty-show,
+    quickcheck-state-machine:no-vendored-treediff,
+    quiet,
+    random,
+    serialise,
+    si-timers,
+    sop-core,
+    sop-extras,
+    strict-checked-vars,
+    strict-sop-core,
     tasty,
-    unstable-consensus-conformance-testlib
+    tasty-hunit,
+    tasty-quickcheck,
+    temporary,
+    time,
+    tree-diff,
+    unstable-consensus-conformance-testlib,
+    unstable-diffusion-testlib,
