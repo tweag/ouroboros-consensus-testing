@@ -380,12 +380,12 @@ headCallStack = \case
 
 -- | Test that enabling the LoE causes the selection to remain at
 -- the first fork intersection (keeping the immutable tip honest).
-testLoeStalling :: forall blk.
+testLoeStalling :: forall blk t.
   ( AF.HasHeader blk
   , GetHeader blk
   , IssueTestBlock blk
   , Ord blk
-  ) => ConformanceTest blk (Internals blk)
+  ) => ConformanceTest blk t
 testLoeStalling =
   mkConformanceTest "the LoE stalls the chain, but the immutable tip is honest" (TestVersion 0) adjustTestCount adjustMaxSize
 
@@ -405,7 +405,7 @@ testLoeStalling =
 
     mkProperty
   where
-    mkProperty :: GenesisTestFull blk -> StateView blk (Internals blk) -> Property
+    mkProperty :: GenesisTestFull blk -> StateView blk t -> Property
     mkProperty gt@GenesisTest {gtBlockTree = BlockTree {btTrunk, btBranches}} sv@StateView{svSelectedChain} =
       classify (any (== selectionTip) allTips) "The selection is at a branch tip" $
       classify (any anchorIsImmutableTip suffixes) "The immutable tip is at a fork intersection" $
