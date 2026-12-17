@@ -15,6 +15,7 @@ import           Ouroboros.Consensus.Util.Condense (Condense)
 import           Test.Consensus.Genesis.Setup.GenChains (IssueTestBlock)
 import qualified Test.Consensus.Genesis.Tests as Genesis
 import           Test.Consensus.Genesis.TestSuite
+import           Test.Consensus.PeerSimulator.StateView (Internals)
 import qualified Test.Consensus.PeerSimulator.Tests as PeerSimulator
 
 -- | The type containing all the test keys.
@@ -43,7 +44,7 @@ testSuite ::
   , HasHeader blk
   , IssueTestBlock blk
   , Ord blk
-  ) => TestSuite blk TestKey
+  ) => TestSuite blk (Internals blk) TestKey
 testSuite = mkTestSuite $ \case
   Genesis k -> at Genesis.testSuite k
   PeerSimulator k -> at PeerSimulator.testSuite k

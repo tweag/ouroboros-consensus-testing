@@ -127,10 +127,10 @@ mkConformanceTest ::
   -- | Peer simulator scheduler configuration.
   SchedulerConfig ->
   -- | Result inspecting shrinker.
-  (GenesisTestFull blk -> StateView blk -> [GenesisTestFull blk]) ->
+  (GenesisTestFull blk -> StateView blk t -> [GenesisTestFull blk]) ->
   -- | Property on test result.
-  (GenesisTestFull blk -> StateView blk -> prop) ->
-  ConformanceTest blk
+  (GenesisTestFull blk -> StateView blk t -> prop) ->
+  ConformanceTest blk t
 mkConformanceTest ctDescription ctVersion ctAdjustTestCount ctAdjustMaxSize ctGenerator ctSchedulerConfig ctShrinker mkProperty =
   let ctProperty = fmap property . mkProperty
    in ConformanceTest
@@ -156,7 +156,7 @@ runSimStrictShutdownOrThrow action =
 -- | Runs the given 'GenesisTest' and 'PointSchedule' and evaluates the given
 -- property on the final 'StateView'.
 runGenesisTest ::
-  ( Condense (StateView blk)
+  ( Condense (StateView blk (Internals blk))
   , CondenseList (NodeState blk)
   , ShowProxy blk
   , ShowProxy (Header blk)
@@ -177,7 +177,7 @@ runGenesisTest ::
   ProtocolInfoArgs blk ->
   SchedulerConfig ->
   GenesisTestFull blk ->
-  RunGenesisTestResult blk
+  RunGenesisTestResult blk (Internals blk)
 runGenesisTest protocolInfoArgs schedulerConfig genesisTest =
   runSimStrictShutdownOrThrow $ do
     (recordingTracer, getTrace) <- recordingTracerM
@@ -203,7 +203,7 @@ _runGenesisTest' ::
   Testable prop =>
   SchedulerConfig ->
   GenesisTestFull TestBlock ->
-  (StateView TestBlock -> prop) ->
+  (StateView TestBlock (Internals TestBlock) -> prop) ->
   Property
 _runGenesisTest' schedulerConfig genesisTest makeProperty = idempotentIOProperty $ do
   protocolInfoArgs <- getProtocolInfoArgs
@@ -216,7 +216,7 @@ _runGenesisTest' schedulerConfig genesisTest makeProperty = idempotentIOProperty
 -- and checks whether the given property holds on the resulting 'StateView'.
 runConformanceTest ::
   forall blk.
-  ( Condense (StateView blk)
+  ( Condense (StateView blk (Internals blk))
   , CondenseList (NodeState blk)
   , ShowProxy blk
   , ShowProxy (Header blk)
@@ -234,7 +234,7 @@ runConformanceTest ::
   , Terse blk
   , Condense (NodeState blk)
   ) =>
-  ConformanceTest blk -> TestTree
+  ConformanceTest blk (Internals blk) -> TestTree
 runConformanceTest conformanceTest =
   adjustQuickCheckTests atc . adjustQuickCheckMaxSize ams $
     QC.testProperty ctDescription . idempotentIOProperty $ do
@@ -275,12 +275,12 @@ runConformanceTest conformanceTest =
     , ctProperty
     } = conformanceTest
   shrinker' gt = ctShrinker gt . rgtrStateView
-  hasOnlyExpectedExceptions StateView{svPeerSimulatorResults} =
+  hasOnlyExpectedExceptions stateView =
     conjoin $
       isExpectedException
         <$> mapMaybe
           (pscrToException . pseResult)
-          svPeerSimulatorResults
+          (svPeerSimulatorResults stateView)
   isExpectedException exn
     | Just EmptyBucket <- e = true
     | Just DensityTooLow <- e = true
@@ -308,12 +308,12 @@ castHeaderHash = \case
 -- In this setting, the immutable tip corresponds to the selected chain anchor
 -- (see 'Ouroboros.Consensus.Storage.ChainDB.API.getCurrentChain') and
 -- the honest chain is represented by the test 'BlockTree' trunk.
-honestImmutableTip :: GetHeader blk => GenesisTestFull blk -> StateView blk -> Bool
+honestImmutableTip :: GetHeader blk => GenesisTestFull blk -> StateView blk t -> Bool
 honestImmutableTip GenesisTest {gtBlockTree} StateView{svSelectedChain} =
   onTrunk gtBlockTree $ AF.anchorPoint svSelectedChain
 
 -- | Check if the tip of the selected chain of a 'GenesisTest' is honest.
 -- In this setting, the honest chain corresponds to the test 'BlockTree' trunk.
-selectedHonestChain :: GetHeader blk => GenesisTestFull blk -> StateView blk -> Bool
+selectedHonestChain :: GetHeader blk => GenesisTestFull blk -> StateView blk t -> Bool
 selectedHonestChain GenesisTest {gtBlockTree} StateView{svSelectedChain} =
    onTrunk gtBlockTree $ AF.headPoint $ svSelectedChain

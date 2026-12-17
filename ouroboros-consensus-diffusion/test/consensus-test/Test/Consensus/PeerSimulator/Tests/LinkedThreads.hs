@@ -55,7 +55,7 @@ testSuite ::
   ( IssueTestBlock blk
   , AF.HasHeader blk
   , Eq blk
-  ) => TestSuite blk TestKey
+  ) => TestSuite blk (Internals blk) TestKey
 testSuite = group "ChainSync kills BlockFetch" . newTestSuite $ \case
   ChainSyncKillsBlockFetch -> testChainSyncKillsBlockFetch
 
@@ -68,7 +68,7 @@ testChainSyncKillsBlockFetch ::
   ( IssueTestBlock blk
   , AF.HasHeader blk
   , Eq blk
-  ) => ConformanceTest blk
+  ) => ConformanceTest blk (Internals blk)
 testChainSyncKillsBlockFetch =
   mkConformanceTest "ChainSync kills BlockFetch" (TestVersion 0) adjustTestCount adjustMaxSize
 

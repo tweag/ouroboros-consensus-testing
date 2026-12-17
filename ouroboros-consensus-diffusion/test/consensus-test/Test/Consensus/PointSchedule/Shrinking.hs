@@ -42,7 +42,7 @@ shrinkPeerSchedules ::
   , Ord blk
   ) =>
   GenesisTestFull blk ->
-  StateView blk ->
+  StateView blk t ->
   [GenesisTestFull blk]
 shrinkPeerSchedules genesisTest@GenesisTest{gtBlockTree, gtSchedule} _stateView =
   let PointSchedule {psSchedule, psStartOrder} = gtSchedule
@@ -79,7 +79,7 @@ shrinkByRemovingAdversaries ::
   ( HasHeader blk
   , Ord blk) =>
   GenesisTestFull blk ->
-  StateView blk ->
+  StateView blk t ->
   [GenesisTestFull blk]
 shrinkByRemovingAdversaries genesisTest@GenesisTest{gtSchedule, gtBlockTree} _stateView =
   shrinkAdversarialPeers (const []) (psSchedule gtSchedule) <&> \shrunkSchedule ->

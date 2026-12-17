@@ -580,7 +580,7 @@ runPointSchedule ::
   SchedulerConfig ->
   GenesisTestFull blk ->
   Tracer m (TraceEvent blk) ->
-  m (StateView blk)
+  m (StateView blk (Internals blk))
 runPointSchedule protocolInfoArgs schedulerConfig genesisTest tracer0 =
   withRegistry $ \registry -> do
     peerSim <- makePeerSimulatorResources tracer gtBlockTree (NonEmpty.fromList $ getPeerIds $ psSchedule gtSchedule)

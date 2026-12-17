@@ -33,7 +33,8 @@ import           Test.Consensus.Genesis.Tests.Uniform (genUniformSchedulePoints)
 import           Test.Consensus.Genesis.TestSuite
 import           Test.Consensus.PeerSimulator.Run (SchedulerConfig (..),
                      defaultSchedulerConfig)
-import           Test.Consensus.PeerSimulator.StateView (StateView (..))
+import           Test.Consensus.PeerSimulator.StateView (Internals (..),
+                     StateView (..))
 import           Test.Consensus.PeerSimulator.Trace (TraceEvent (..))
 import           Test.Consensus.PointSchedule
 import qualified Test.Consensus.PointSchedule.Peers as Peers
@@ -76,7 +77,7 @@ testSuite ::
   , Condense (Header blk)
   , Eq (Header blk)
   ) =>
-  TestSuite blk TestKey
+  TestSuite blk (Internals blk) TestKey
 testSuite =
   let keyToFlags :: TestKey -> (WithAdversariesFlag, NumHonestSchedulesFlag)
       keyToFlags = \case
@@ -130,7 +131,7 @@ testCsj :: forall blk.
   , Ord blk
   , Condense (Header blk)
   , Eq (Header blk)
-  ) => String -> WithAdversariesFlag -> NumHonestSchedulesFlag -> ConformanceTest blk
+  ) => String -> WithAdversariesFlag -> NumHonestSchedulesFlag -> ConformanceTest blk (Internals blk)
 testCsj description adversariesFlag numHonestSchedules =
   -- TODO(isovector): unsafePerformIO is not the right tool here, but making
   -- this is a big change otherwise, and I want to verify that this approach
@@ -170,7 +171,7 @@ testCsj description adversariesFlag numHonestSchedules =
 
         shrinkPeerSchedules
 
-        ( \gt StateView{svTrace} ->
+        ( \gt StateView{svInternals = Internals{iTrace = svTrace}} ->
             let
               -- The list of 'TraceDownloadedHeader' events that are not newer than
               -- jumpSize from the tip of the chain. These are the ones that we

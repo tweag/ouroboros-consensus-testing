@@ -54,7 +54,7 @@ import           Test.Consensus.Genesis.TestSuite
 import           Test.Consensus.PeerSimulator.Run
                      (SchedulerConfig (scEnableLoE), defaultSchedulerConfig)
 import           Test.Consensus.PeerSimulator.StateView
-                     (PeerSimulatorComponent (..), StateView (..),
+                     (Internals, PeerSimulatorComponent (..), StateView (..),
                      exceptionsByComponent)
 import           Test.Consensus.PeerSimulator.Trace (prettyDensityBounds)
 import           Test.Consensus.PointSchedule
@@ -100,7 +100,7 @@ testSuite ::
   ( HasHeader blk
   , IssueTestBlock blk
   , Ord blk
-  ) => TestSuite blk TestKey
+  ) => TestSuite blk (Internals blk) TestKey
 testSuite = group "density disconnect" $ newTestSuite $ \case
   TriggersChainSelection -> testDensityDisconnectTriggersChainSel
 
@@ -516,7 +516,7 @@ testDensityDisconnectTriggersChainSel ::
   ( HasHeader blk
   , IssueTestBlock blk
   , Ord blk
-  ) => ConformanceTest blk
+  ) => ConformanceTest blk (Internals blk)
 testDensityDisconnectTriggersChainSel =
   mkConformanceTest "re-triggers chain selection on disconnection" (TestVersion 0) adjustTestCount adjustMaxSize
 

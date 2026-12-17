@@ -65,7 +65,8 @@ import           Ouroboros.Network.Util.ShowProxy (ShowProxy)
 import           Test.Consensus.Genesis.Setup (ConformanceTest (..),
                      runConformanceTest)
 import           Test.Consensus.Genesis.TestSuite.SmallKey
-import           Test.Consensus.PeerSimulator.StateView (StateView)
+import           Test.Consensus.PeerSimulator.StateView (Internals,
+                     StateView)
 import           Test.Consensus.PointSchedule (HasPointScheduleTestParams)
 import           Test.Consensus.PointSchedule.NodeState (NodeState)
 import           Test.Tasty (TestTree, testGroup)
@@ -149,8 +150,8 @@ newtype TestSuite blk t key = TestSuite (Map key (TestSuiteData blk t))
 -- See NOTE [DeriveSmallKey]
 --
 mkTestSuite :: (Ord key, SmallKey key)
-                 => (key -> TestSuiteData blk)
-                 -> TestSuite blk key
+                 => (key -> TestSuiteData blk t)
+                 -> TestSuite blk t key
 mkTestSuite toData =
   TestSuite . Map.fromList . fmap ((,) <$> id <*> toData) $ getAllKeys
 
@@ -160,8 +161,8 @@ mkTestSuite toData =
 -- See NOTE [DeriveSmallKey]
 --
 newTestSuite :: (Ord key, SmallKey key)
-            => (key -> ConformanceTest blk)
-            -> TestSuite blk key
+            => (key -> ConformanceTest blk t)
+            -> TestSuite blk t key
 newTestSuite toConformanceTest =
   let toData k = TestSuiteData { tsPrefix = []
                                , tsTest = toConformanceTest k
@@ -187,22 +188,22 @@ newTestSuite toConformanceTest =
 -- aggregated into higher order types to define hierarchical 'TestSuite's
 -- by means of 'mkTestSuite' and 'at'.
 
-at :: Ord key => TestSuite blk key -> key ->  TestSuiteData blk
+at :: Ord key => TestSuite blk t key -> key ->  TestSuiteData blk t
 at (TestSuite m) k = case Map.lookup k m of
   Just t  -> t
   Nothing -> error "TestSuite.at: Impossible! A TestSuite is a total map."
 
-getTest :: TestSuiteData blk ->  ConformanceTest blk
+getTest :: TestSuiteData blk t ->  ConformanceTest blk t
 getTest = tsTest
 
 -- | Appends the given string to the prefix of all tests in the 'TestSuite',
 -- effectively grouping them on a `TestTree` of the given name when compiled.
-group :: String -> TestSuite blk key -> TestSuite blk key
+group :: String -> TestSuite blk t key -> TestSuite blk t key
 group name = grouping (const name)
 
 -- | A more general version of 'group' that allows to group tests by a key
 -- specific prefix.
-grouping :: (key -> String) -> TestSuite blk key -> TestSuite blk key
+grouping :: (key -> String) -> TestSuite blk t key -> TestSuite blk t key
 grouping f (TestSuite m) =
   TestSuite $
     Map.mapWithKey
@@ -210,7 +211,7 @@ grouping f (TestSuite m) =
       m
 
 -- | Produce the list of test keys contained in a 'TestSuite'.
-suiteKeys :: TestSuite blk key -> [key]
+suiteKeys :: TestSuite blk t key -> [key]
 suiteKeys (TestSuite m) = Map.keys m
 
 {-------------------------------------------------------------------------------
@@ -244,7 +245,7 @@ render (TestTrie here children) =
 
 -- | Compile a 'TestSuite' into a list of tasty 'TestTree'.
 toTestTree ::
-  ( Condense (StateView blk)
+  ( Condense (StateView blk (Internals blk))
   , CondenseList (NodeState blk)
   , ShowProxy blk
   , ShowProxy (Header blk)
@@ -262,7 +263,7 @@ toTestTree ::
   , Terse blk
   , Condense (NodeState blk)
   ) =>
-  TestSuite blk key -> [TestTree]
+  TestSuite blk (Internals blk) key -> [TestTree]
 toTestTree (TestSuite m) =
   render $ mconcat $ do
     TestSuiteData {tsPrefix, tsTest} <- toList m

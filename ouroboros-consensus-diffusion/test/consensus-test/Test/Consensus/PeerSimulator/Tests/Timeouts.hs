@@ -61,7 +61,7 @@ testSuite ::
   , AF.HasHeader (Header blk)
   , Condense (HeaderHash blk)
   , Condense (Header blk)
-  ) => TestSuite blk TestKey
+  ) => TestSuite blk (Internals blk) TestKey
 testSuite = group "timeouts" . newTestSuite $ \case
   DoesTimeout -> testTimeouts "does time out" True
   DoesNotTimeout -> testTimeouts "does not time out" False
@@ -72,7 +72,7 @@ testTimeouts ::
   , AF.HasHeader (Header blk)
   , Condense (HeaderHash blk)
   , Condense (Header blk)
-  ) => String -> Bool -> ConformanceTest blk
+  ) => String -> Bool -> ConformanceTest blk (Internals blk)
 testTimeouts description mustTimeout =
   mkConformanceTest description (TestVersion 0) adjustTestCount adjustMaxSize
 

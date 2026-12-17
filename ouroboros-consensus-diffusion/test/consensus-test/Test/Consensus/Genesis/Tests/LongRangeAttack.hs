@@ -21,6 +21,7 @@ import           Test.Consensus.Genesis.Setup.Classifiers
                      classifiers)
 import           Test.Consensus.Genesis.TestSuite
 import           Test.Consensus.PeerSimulator.Run (defaultSchedulerConfig)
+import           Test.Consensus.PeerSimulator.StateView (Internals)
 import qualified Test.Consensus.PointSchedule as Schedule
 import           Test.Tasty.QuickCheck
 import           Test.Util.Orphans.IOLike ()
@@ -48,7 +49,7 @@ testSuite ::
    (HasHeader blk
   , GetHeader blk
   , IssueTestBlock blk
-  ) => TestSuite blk TestKey
+  ) => TestSuite blk (Internals blk) TestKey
 testSuite = group "long range attack" $ newTestSuite $ \case
   -- NOTE: We want to keep this test to show that Praos is vulnerable to this
   -- attack but Genesis is not. This requires to first fix it as mentioned
@@ -66,7 +67,7 @@ testWithOneAdversary ::
   ( AF.HasHeader blk
   , GetHeader blk
   , IssueTestBlock blk
-  ) => ConformanceTest blk
+  ) => ConformanceTest blk (Internals blk)
 testWithOneAdversary =
    mkConformanceTest "one adversary" (TestVersion 0) adjustTestCount adjustMaxSize
 
