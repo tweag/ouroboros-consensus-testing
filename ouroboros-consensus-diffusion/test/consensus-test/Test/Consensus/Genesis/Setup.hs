@@ -274,7 +274,7 @@ runConformanceTest conformanceTest =
     , ctShrinker
     , ctProperty
     } = conformanceTest
-  shrinker' gt = ctShrinker gt . rgtrStateView
+  shrinker' = ctShrinker
   hasOnlyExpectedExceptions StateView{svPeerSimulatorResults} =
     conjoin $
       isExpectedException
