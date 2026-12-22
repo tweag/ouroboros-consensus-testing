@@ -15,6 +15,7 @@ import           Ouroboros.Consensus.Block.Abstract (HasHeader, Header,
 import           Ouroboros.Consensus.Util.Condense (Condense)
 import           Test.Consensus.Genesis.Setup
 import           Test.Consensus.Genesis.TestSuite
+import           Test.Consensus.PeerSimulator.StateView (Internals)
 import qualified Test.Consensus.PeerSimulator.Tests.LinkedThreads as LinkedThreads
 import qualified Test.Consensus.PeerSimulator.Tests.Rollback as Rollback
 import qualified Test.Consensus.PeerSimulator.Tests.Timeouts as Timeouts
@@ -44,7 +45,7 @@ testSuite ::
   , Condense (HeaderHash blk)
   , Condense (Header blk)
   , Eq blk
-  ) => TestSuite blk TestKey
+  ) => TestSuite blk TestKey (Internals blk)
 testSuite = mkTestSuite $ \case
   LinkedThreads k -> at LinkedThreads.testSuite k
   Rollback k -> at Rollback.testSuite k

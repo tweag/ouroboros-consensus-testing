@@ -21,6 +21,7 @@ import qualified Test.Consensus.Genesis.Tests.LongRangeAttack as LongRangeAttack
 import qualified Test.Consensus.Genesis.Tests.LoP as LoP
 import qualified Test.Consensus.Genesis.Tests.Uniform as Uniform
 import           Test.Consensus.Genesis.TestSuite
+import           Test.Consensus.PeerSimulator.StateView (Internals)
 import           Test.Tasty
 import           Test.Util.TestBlock (TestBlock)
 
@@ -56,7 +57,7 @@ testSuite ::
   , Condense (Header blk)
   , Ord blk
   , Eq (Header blk)
-  ) => TestSuite blk TestKey
+  ) => TestSuite blk TestKey (Internals blk)
 testSuite = mkTestSuite $ \case
   Uniform k -> at Uniform.testSuite k
   CSJ k -> at CSJ.testSuite k

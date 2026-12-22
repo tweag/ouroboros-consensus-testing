@@ -96,7 +96,7 @@ testSuite ::
   , GetHeader blk
   , IssueTestBlock blk
   , Ord blk
-  ) => TestSuite blk TestKey
+  ) => TestSuite blk TestKey (Internals blk)
 testSuite = group "uniform" $ newTestSuite $ \case
     BlockFetchLeashingAttack -> testBlockFetchLeashingAttack
     Downtime -> testDowntime
@@ -110,7 +110,7 @@ testSuite = group "uniform" $ newTestSuite $ \case
 --  * no honest peer has been disconnected,
 --  * the immutable tip is on the best chain, and
 --  * the immutable tip is no older than s + d + 1 slots
-theProperty :: (AF.HasHeader blk, GetHeader blk) => GenesisTestFull blk -> StateView blk -> Property
+theProperty :: (AF.HasHeader blk, GetHeader blk) => GenesisTestFull blk -> StateView blk (Internals blk) -> Property
 theProperty genesisTest stateView@StateView{svSelectedChain} =
   classify genesisWindowAfterIntersection "Full genesis window after intersection" $
   classify (immutableTipHash == GenesisHash) "Immutable tip is Origin" $
@@ -174,7 +174,7 @@ testServeAdversarialBranches ::
   , GetHeader blk
   , Ord blk
   , IssueTestBlock blk
-  ) => ConformanceTest blk
+  ) => ConformanceTest blk (Internals blk)
 testServeAdversarialBranches =
   mkConformanceTest "serve adversarial branches" (TestVersion 0) adjustTestCount adjustMaxSize
 
@@ -242,7 +242,7 @@ testLeashingAttackStalling :: forall blk.
   , GetHeader blk
   , IssueTestBlock blk
   , Ord blk
-  ) => ConformanceTest blk
+  ) => ConformanceTest blk (Internals blk)
 testLeashingAttackStalling =
   mkConformanceTest "stalling leashing attack" (TestVersion 0) adjustTestCount adjustMaxSize
 
@@ -295,7 +295,7 @@ testLeashingAttackTimeLimited :: forall blk.
   , GetHeader blk
   , IssueTestBlock blk
   , Ord blk
-  ) => ConformanceTest blk
+  ) => ConformanceTest blk (Internals blk)
 testLeashingAttackTimeLimited =
   mkConformanceTest "time limited leashing attack" (TestVersion 0) adjustTestCount adjustMaxSize
 
@@ -380,12 +380,12 @@ headCallStack = \case
 
 -- | Test that enabling the LoE causes the selection to remain at
 -- the first fork intersection (keeping the immutable tip honest).
-testLoeStalling :: forall blk.
+testLoeStalling :: forall blk t.
   ( AF.HasHeader blk
   , GetHeader blk
   , IssueTestBlock blk
   , Ord blk
-  ) => ConformanceTest blk
+  ) => ConformanceTest blk t
 testLoeStalling =
   mkConformanceTest "the LoE stalls the chain, but the immutable tip is honest" (TestVersion 0) adjustTestCount adjustMaxSize
 
@@ -405,7 +405,7 @@ testLoeStalling =
 
     mkProperty
   where
-    mkProperty :: GenesisTestFull blk -> StateView blk -> Property
+    mkProperty :: GenesisTestFull blk -> StateView blk t -> Property
     mkProperty gt@GenesisTest {gtBlockTree = BlockTree {btTrunk, btBranches}} sv@StateView{svSelectedChain} =
       classify (any (== selectionTip) allTips) "The selection is at a branch tip" $
       classify (any anchorIsImmutableTip suffixes) "The immutable tip is at a fork intersection" $
@@ -430,7 +430,7 @@ testDowntime ::
   , GetHeader blk
   , IssueTestBlock blk
   , Ord blk
-  ) => ConformanceTest blk
+  ) => ConformanceTest blk (Internals blk)
 testDowntime =
   mkConformanceTest "the node is shut down and restarted after some time" (TestVersion 0) adjustTestCount
 
@@ -476,7 +476,7 @@ testBlockFetchLeashingAttack :: forall blk.
   , GetHeader blk
   , IssueTestBlock blk
   , Ord blk
-  ) => ConformanceTest blk
+  ) => ConformanceTest blk (Internals blk)
 testBlockFetchLeashingAttack =
   mkConformanceTest "block fetch leashing attack" (TestVersion 0) adjustTestCount adjustMaxSize
 
