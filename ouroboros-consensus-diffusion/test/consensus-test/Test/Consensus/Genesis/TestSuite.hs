@@ -6,6 +6,7 @@
 {-# LANGUAGE NamedFieldPuns #-}
 {-# LANGUAGE OverloadedLists #-}
 {-# LANGUAGE ScopedTypeVariables #-}
+{-# LANGUAGE TypeApplications #-}
 
 -- | A 'TestSuite' data structure for quick access to 'ConformanceTest' values.
 -- It encodes a hierarchical nested structure allowing it to compile into a
@@ -37,10 +38,13 @@ module Test.Consensus.Genesis.TestSuite (
   , parseJSONKeyType
   , superKey
   , toJSONKeyType
+    -- * Deriving via support
+  , WrappedKeyType(..)
   ) where
 
 import           Data.Aeson (FromJSON (..), ToJSON (..), Value)
 import qualified Data.Aeson.Types as Aeson
+import           Data.Coerce (coerce)
 import           Data.Foldable (toList)
 import           Data.List (intercalate)
 import           Data.Map.Monoidal (MonoidalMap)
@@ -106,6 +110,16 @@ parseJSONKeyType v = do
     [k] -> pure k
     []  -> fail $ "parseJSONKeyType: unknown key " <> renderKeyName key
     _   -> fail $ "parseJSONKeyType: ambiguous key " <> renderKeyName key
+
+-- | Helper newtype for deriving via of 'ToJSON' and 'FromJSON' in terms of the
+-- 'KeyType' class.
+newtype WrappedKeyType a = WrappedKeyType { getWrappedKeyType :: a }
+
+instance KeyType a => ToJSON (WrappedKeyType a) where
+  toJSON = coerce $ toJSONKeyType @a
+
+instance (KeyType a, SmallKey a) => FromJSON (WrappedKeyType a) where
+  parseJSON = coerce $ parseJSONKeyType @a
 
 -- | Create a 'Key' from a 'String'.
 makeKey :: String -> Key
