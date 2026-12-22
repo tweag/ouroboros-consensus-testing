@@ -23,7 +23,6 @@ import           Ouroboros.Network.AnchoredFragment (AnchoredFragment,
                      AnchoredSeq (Empty), takeWhileOldest)
 import           Test.Consensus.BlockTree (BlockTree (..), BlockTreeBranch (..),
                      addBranch', isAncestorOf, isStrictAncestorOf, mkTrunk)
-import           Test.Consensus.PeerSimulator.StateView (StateView)
 import           Test.Consensus.PointSchedule (GenesisTest (..),
                      GenesisTestFull, PeerSchedule, PointSchedule (..),
                      peerSchedulesBlocks)
@@ -42,9 +41,8 @@ shrinkPeerSchedules ::
   , Ord blk
   ) =>
   GenesisTestFull blk ->
-  StateView blk ->
   [GenesisTestFull blk]
-shrinkPeerSchedules genesisTest@GenesisTest{gtBlockTree, gtSchedule} _stateView =
+shrinkPeerSchedules genesisTest@GenesisTest{gtBlockTree, gtSchedule} =
   let PointSchedule {psSchedule, psStartOrder} = gtSchedule
       simulationDuration = duration gtSchedule
       trimmedBlockTree sch = trimBlockTree' sch gtBlockTree
@@ -79,9 +77,8 @@ shrinkByRemovingAdversaries ::
   ( HasHeader blk
   , Ord blk) =>
   GenesisTestFull blk ->
-  StateView blk ->
   [GenesisTestFull blk]
-shrinkByRemovingAdversaries genesisTest@GenesisTest{gtSchedule, gtBlockTree} _stateView =
+shrinkByRemovingAdversaries genesisTest@GenesisTest{gtSchedule, gtBlockTree} =
   shrinkAdversarialPeers (const []) (psSchedule gtSchedule) <&> \shrunkSchedule ->
     let
       trimmedBlockTree = trimBlockTree' shrunkSchedule gtBlockTree
