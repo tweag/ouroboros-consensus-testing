@@ -93,7 +93,7 @@ import           System.Random.Stateful (STGenM, StatefulGen, runSTGen_)
 import           Test.Consensus.BlockTree (BlockTree (..), BlockTreeBranch (..),
                      allFragments, deforestBlockTree, prettyBlockTree)
 import           Test.Consensus.OrphanInstances ()
-import           Test.Consensus.PeerSimulator.StateView (StateView, Internals)
+import           Test.Consensus.PeerSimulator.StateView (StateView)
 import           Test.Consensus.PointSchedule.NodeState (NodeState (..),
                      genesisNodeState)
 import           Test.Consensus.PointSchedule.Peers (Peer (..), PeerId,
