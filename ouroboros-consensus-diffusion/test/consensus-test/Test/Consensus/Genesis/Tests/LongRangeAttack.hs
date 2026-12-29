@@ -12,6 +12,7 @@ module Test.Consensus.Genesis.Tests.LongRangeAttack (
   , testSuite
   ) where
 
+import           Data.Aeson (ToJSON, FromJSON)
 import           Data.Functor (($>))
 import           Ouroboros.Consensus.Block.Abstract (GetHeader, HasHeader)
 import qualified Ouroboros.Network.AnchoredFragment as AF
@@ -39,6 +40,7 @@ adjustMaxSize = AdjustMaxSize id
 data TestKey = WithOneAdversary
   deriving stock (Show, Eq, Ord, Generic)
   deriving SmallKey via Generically TestKey
+  deriving (ToJSON, FromJSON) via WrappedKeyType TestKey
 
 instance KeyType TestKey where
   toKey = \case

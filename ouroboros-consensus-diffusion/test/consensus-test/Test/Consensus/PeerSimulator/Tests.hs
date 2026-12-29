@@ -10,6 +10,7 @@ module Test.Consensus.PeerSimulator.Tests (
   , tests
   ) where
 
+import           Data.Aeson (ToJSON, FromJSON)
 import           Ouroboros.Consensus.Block.Abstract (HasHeader, Header,
                      HeaderHash)
 import           Ouroboros.Consensus.Util.Condense (Condense)
@@ -30,6 +31,7 @@ data TestKey = LinkedThreads !LinkedThreads.TestKey
              | Timeouts !Timeouts.TestKey
   deriving stock (Show, Eq, Ord, Generic)
   deriving SmallKey via Generically TestKey
+  deriving (ToJSON, FromJSON) via WrappedKeyType TestKey
 
 instance KeyType TestKey where
   toKey = \case

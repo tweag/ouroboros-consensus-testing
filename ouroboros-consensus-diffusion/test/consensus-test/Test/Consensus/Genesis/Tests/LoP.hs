@@ -13,6 +13,7 @@ module Test.Consensus.Genesis.Tests.LoP (
   , testSuite
   ) where
 
+import           Data.Aeson (ToJSON, FromJSON)
 import           Data.Functor (($>))
 import           Data.Ratio ((%))
 import           Ouroboros.Consensus.Block.Abstract (Header)
@@ -59,6 +60,7 @@ data TestKey = WaitJustEnoughUntilEmpty
              | DelayAttackFails
   deriving stock (Show, Eq, Ord, Generic)
   deriving SmallKey via Generically TestKey
+  deriving (ToJSON, FromJSON) via WrappedKeyType TestKey
 
 instance KeyType TestKey where
   toKey = \case

@@ -13,6 +13,7 @@ module Test.Consensus.Genesis.Tests.CSJ (
   , testSuite
   ) where
 
+import           Data.Aeson (ToJSON, FromJSON)
 import           Data.List (nub)
 import qualified Data.Map.Strict as Map
 import           Data.Maybe (mapMaybe)
@@ -60,6 +61,7 @@ data TestKey = WithNoAdversariesAndOneScheduleForAllPeers
              | WithAdversariesAndOneSchedulePerHonestPeer
   deriving stock (Show, Eq, Ord, Generic)
   deriving SmallKey via Generically TestKey
+  deriving (ToJSON, FromJSON) via WrappedKeyType TestKey
 
 instance KeyType TestKey where
   toKey = \case

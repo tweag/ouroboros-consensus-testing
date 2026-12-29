@@ -13,6 +13,7 @@ module Test.Consensus.Genesis.Tests.LoE (
   , testSuite
   ) where
 
+import           Data.Aeson (ToJSON, FromJSON)
 import           Data.Functor (($>))
 import           Ouroboros.Consensus.Block.Abstract (Header)
 import           Ouroboros.Consensus.Util.IOLike (Time (Time), fromException)
@@ -48,6 +49,7 @@ data TestKey = AdversaryDoesNotHitTimeouts
              | AdversaryHitsTimeouts
   deriving stock (Show, Eq, Ord, Generic)
   deriving SmallKey via Generically TestKey
+  deriving (ToJSON, FromJSON) via WrappedKeyType TestKey
 
 instance KeyType TestKey where
   toKey = \case

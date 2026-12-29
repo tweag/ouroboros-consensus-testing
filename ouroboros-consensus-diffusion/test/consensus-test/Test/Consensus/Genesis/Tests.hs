@@ -10,6 +10,7 @@ module Test.Consensus.Genesis.Tests (
   , tests
   ) where
 
+import           Data.Aeson (ToJSON, FromJSON)
 import           Ouroboros.Consensus.Block.Abstract (GetHeader, HasHeader,
                      Header)
 import           Ouroboros.Consensus.Util.Condense (Condense)
@@ -39,6 +40,7 @@ data TestKey = Uniform !Uniform.TestKey
              | LoP !LoP.TestKey
   deriving stock (Show, Eq, Ord, Generic)
   deriving SmallKey via Generically TestKey
+  deriving (ToJSON, FromJSON) via WrappedKeyType TestKey
 
 instance KeyType TestKey where
   toKey = \case

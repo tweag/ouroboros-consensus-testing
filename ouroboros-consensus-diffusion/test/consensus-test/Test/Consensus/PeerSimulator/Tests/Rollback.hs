@@ -13,6 +13,7 @@ module Test.Consensus.PeerSimulator.Tests.Rollback (
 
 import           Cardano.Ledger.BaseTypes (unNonZero)
 import           Control.Monad.Class.MonadTime.SI (Time (Time))
+import           Data.Aeson (ToJSON, FromJSON)
 import qualified Data.Map as M
 import           Ouroboros.Consensus.Block (ChainHash (..), Header)
 import           Ouroboros.Consensus.Config.SecurityParam
@@ -47,6 +48,7 @@ adjustMaxSize = AdjustMaxSize id
 data TestKey = CanRollback | CannotRollback
   deriving stock (Show, Eq, Ord, Generic)
   deriving SmallKey via Generically TestKey
+  deriving (ToJSON, FromJSON) via WrappedKeyType TestKey
 
 instance KeyType TestKey where
   toKey = \case

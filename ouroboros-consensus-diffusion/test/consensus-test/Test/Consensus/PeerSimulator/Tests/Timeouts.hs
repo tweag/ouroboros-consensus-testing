@@ -11,6 +11,7 @@ module Test.Consensus.PeerSimulator.Tests.Timeouts (
   , testSuite
   ) where
 
+import           Data.Aeson (ToJSON, FromJSON)
 import           Data.Functor (($>))
 import           Ouroboros.Consensus.Block (Header, HeaderHash)
 import           Ouroboros.Consensus.Util.Condense
@@ -49,6 +50,7 @@ data TestKey = DoesTimeout
              | DoesNotTimeout
   deriving stock (Show, Eq, Ord, Generic)
   deriving SmallKey via Generically TestKey
+  deriving (ToJSON, FromJSON) via WrappedKeyType TestKey
 
 instance KeyType TestKey where
   toKey = \case
