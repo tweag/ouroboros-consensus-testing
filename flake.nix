@@ -57,7 +57,7 @@
       let
         pkgs = import inputs.nixpkgs {
           inherit system;
-          inherit (inputs.haskellNix) config;
+          config = inputs.haskellNix.config // { allowUnfree = true; };
           overlays = [
             inputs.iohkNix.overlays.crypto
             inputs.haskellNix.overlay

@@ -4,17 +4,18 @@ let
   inherit (prev) lib;
   inherit (final) haskell-nix;
 
-  # from https://github.com/input-output-hk/haskell.nix/issues/298#issuecomment-767936405
-  forAllProjectPackages = cfg: args@{ lib, ... }: {
-    options.packages = lib.mkOption {
-      type = lib.types.attrsOf (lib.types.submodule ({ config, ... }: {
-        config = lib.mkIf config.package.isProject (cfg args);
-      }));
-    };
-  };
+  # Local packages from cabal.project.
+  projectPackageNames = [
+    "ouroboros-consensus"
+    "ouroboros-consensus-cardano"
+    "ouroboros-consensus-protocol"
+    "ouroboros-consensus-diffusion"
+    "sop-extras"
+    "strict-sop-core"
+  ];
   hsPkgs = haskell-nix.cabalProject {
     src = ./..;
-    compiler-nix-name = "ghc966";
+    compiler-nix-name = "ghc967";
     flake.variants = {
       ghc910 = { compiler-nix-name = lib.mkForce "ghc9101"; };
     };
@@ -22,9 +23,11 @@ let
       "https://chap.intersectmbo.org/" = inputs.CHaP;
     };
     modules = [
-      (forAllProjectPackages ({ ... }: {
-        ghcOptions = [ "-Werror" ];
-      }))
+      {
+        packages = lib.genAttrs projectPackageNames (_: {
+          ghcOptions = [ "-Werror" ];
+        });
+      }
       {
         # Options related to tasty-golden:
         packages.ouroboros-consensus-cardano.components.tests =
