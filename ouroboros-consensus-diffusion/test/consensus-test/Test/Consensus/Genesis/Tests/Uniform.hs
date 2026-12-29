@@ -24,6 +24,7 @@ module Test.Consensus.Genesis.Tests.Uniform (
 import           Cardano.Slotting.Slot (SlotNo (SlotNo), WithOrigin (..))
 import           Control.Monad (replicateM)
 import           Control.Monad.Class.MonadTime.SI (Time (..), addTime)
+import           Data.Aeson (ToJSON, FromJSON)
 import qualified Data.IntSet as IntSet
 import           Data.List (intercalate, sort, uncons)
 import qualified Data.List.NonEmpty as NE
@@ -81,6 +82,7 @@ data TestKey = BlockFetchLeashingAttack
              | ServeAdversarialBranches
   deriving stock (Show, Eq, Ord, Generic)
   deriving SmallKey via Generically TestKey
+  deriving (ToJSON, FromJSON) via WrappedKeyType TestKey
 
 instance KeyType TestKey where
   toKey = \case

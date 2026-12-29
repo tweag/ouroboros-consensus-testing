@@ -14,6 +14,7 @@ module Test.Consensus.PeerSimulator.Tests.LinkedThreads (
 
 import           Control.Monad.Class.MonadAsync (AsyncCancelled (..))
 import           Control.Monad.Class.MonadTime.SI (Time (Time))
+import           Data.Aeson (ToJSON, FromJSON)
 import           Data.Functor (($>))
 import           Ouroboros.Consensus.Util.IOLike (fromException)
 import qualified Ouroboros.Network.AnchoredFragment as AF
@@ -46,6 +47,7 @@ adjustMaxSize = AdjustMaxSize id
 data TestKey = ChainSyncKillsBlockFetch
   deriving (Show, Eq, Ord, Generic)
   deriving SmallKey via Generically TestKey
+  deriving (ToJSON, FromJSON) via WrappedKeyType TestKey
 
 instance KeyType TestKey where
   toKey = \case
