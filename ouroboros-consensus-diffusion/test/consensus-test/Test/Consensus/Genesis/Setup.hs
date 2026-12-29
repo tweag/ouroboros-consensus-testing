@@ -88,7 +88,7 @@ data ConformanceTest blk = ConformanceTest
     -- ^ The test generator.
   , ctSchedulerConfig :: SchedulerConfig
     -- ^ Peer simulator scheduler configuration.
-  , ctShrinker        :: (GenesisTestFull blk -> StateView blk -> [GenesisTestFull blk])
+  , ctShrinker        :: (GenesisTestFull blk -> [GenesisTestFull blk])
     -- ^ A shrinker allowed to inspect the output value of a test.
   , ctProperty        :: GenesisTestFull blk -> StateView blk -> Property
     -- ^ The property to test.
@@ -127,7 +127,7 @@ mkConformanceTest ::
   -- | Peer simulator scheduler configuration.
   SchedulerConfig ->
   -- | Result inspecting shrinker.
-  (GenesisTestFull blk -> StateView blk -> [GenesisTestFull blk]) ->
+  (GenesisTestFull blk -> [GenesisTestFull blk]) ->
   -- | Property on test result.
   (GenesisTestFull blk -> StateView blk -> prop) ->
   ConformanceTest blk
@@ -274,7 +274,7 @@ runConformanceTest conformanceTest =
     , ctShrinker
     , ctProperty
     } = conformanceTest
-  shrinker' gt = ctShrinker gt . rgtrStateView
+  shrinker' = ctShrinker
   hasOnlyExpectedExceptions StateView{svPeerSimulatorResults} =
     conjoin $
       isExpectedException
