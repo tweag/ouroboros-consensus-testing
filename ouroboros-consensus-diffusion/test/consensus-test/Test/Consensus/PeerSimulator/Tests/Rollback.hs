@@ -60,7 +60,7 @@ testSuite ::
   , AF.HasHeader blk
   , AF.HasHeader (Header blk)
   , Eq blk
-  ) => TestSuite blk TestKey
+  ) => TestSuite blk TestKey t
 testSuite = group "rollback" . newTestSuite $ \case
   CanRollback -> testRollback
   CannotRollback -> testCannotRollback
@@ -73,7 +73,7 @@ testRollback ::
   , AF.HasHeader blk
   , AF.HasHeader (Header blk)
   , Eq blk
-  ) => ConformanceTest blk
+  ) => ConformanceTest blk t
 testRollback =
   mkConformanceTest "can rollback" (TestVersion 0) adjustTestCount adjustMaxSize
 
@@ -102,7 +102,7 @@ testCannotRollback ::
   , AF.HasHeader blk
   , AF.HasHeader (Header blk)
   , Eq blk
-  ) => ConformanceTest blk
+  ) => ConformanceTest blk t
 testCannotRollback =
   mkConformanceTest "cannot rollback" (TestVersion 0) adjustTestCount adjustMaxSize
 
