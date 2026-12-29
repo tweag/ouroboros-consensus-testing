@@ -6,16 +6,16 @@ in
 hsPkgs.shellFor {
   nativeBuildInputs = [
     pkgs.cabal
-    pkgs.cabal-docspec
+    # pkgs.cabal-docspec
     pkgs.fd
-    pkgs.nixpkgs-fmt
-    pkgs.stylish-haskell
+    # pkgs.nixpkgs-fmt
+    # pkgs.stylish-haskell
     pkgs.dos2unix
-    pkgs.cabal-gild
-    pkgs.hlint
-    pkgs.cabal-hoogle
-    pkgs.ghcid
-    pkgs.xrefcheck
+    # pkgs.cabal-gild
+    # pkgs.hlint
+    # pkgs.cabal-hoogle
+    # pkgs.ghcid
+    # pkgs.xrefcheck
 
     # release management
     pkgs.scriv
@@ -25,10 +25,10 @@ hsPkgs.shellFor {
   # This is the place for tools that are required to be built with the same GHC
   # version as used in hsPkgs.
   tools = {
-    haskell-language-server = {
-      src = inputs.haskellNix.inputs."hls-2.9";
-      configureArgs = "--disable-benchmarks --disable-tests";
-    };
+    # haskell-language-server = {
+    #   src = inputs.haskellNix.inputs."hls-2.9";
+    #   configureArgs = "--disable-benchmarks --disable-tests";
+    # };
   };
 
   shellHook = ''
@@ -38,5 +38,5 @@ hsPkgs.shellFor {
     export LOCALE_ARCHIVE="${pkgs.glibcLocales}/lib/locale/locale-archive"
   '';
 
-  withHoogle = true;
+  withHoogle = false;
 }

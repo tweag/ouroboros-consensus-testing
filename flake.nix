@@ -5,6 +5,7 @@
     ];
     extra-trusted-public-keys = [
       "hydra.iohk.io:f/Ea+s+dFdN+3Y/G+FDgSq+a5NEWhJGzdjvKNGv0/EQ="
+      "cache.iog.io:WRJe6Seo/cztEAe2f1vTQw26eX+7A37tnps9jdUsgJA="
     ];
     allow-import-from-derivation = true;
   };
@@ -31,16 +32,16 @@
       url = "github:nix-community/flake-compat";
       flake = false;
     };
-    agda-nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+    # agda-nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     # for cabal-docspec
-    cabal-extras = {
-      url = "github:phadej/cabal-extras/cabal-docspec-0.0.0.20240703";
-      flake = false;
-    };
-    gentle-introduction = {
-      url = "github:phadej/gentle-introduction";
-      flake = false;
-    };
+    # cabal-extras = {
+    #   url = "github:phadej/cabal-extras/cabal-docspec-0.0.0.20240703";
+    #   flake = false;
+    # };
+    # gentle-introduction = {
+    #   url = "github:phadej/gentle-introduction";
+    #   flake = false;
+    # };
   };
   outputs = inputs:
     let
@@ -56,7 +57,7 @@
       let
         pkgs = import inputs.nixpkgs {
           inherit system;
-          inherit (inputs.haskellNix) config;
+          config = inputs.haskellNix.config // { allowUnfree = true; };
           overlays = [
             inputs.iohkNix.overlays.crypto
             inputs.haskellNix.overlay
@@ -64,8 +65,8 @@
             inputs.iohkNix.overlays.haskell-nix-extra
             (import ./nix/tools.nix inputs)
             (import ./nix/haskell.nix inputs)
-            (import ./nix/agda.nix inputs)
-            (import ./nix/pdfs.nix inputs)
+            # (import ./nix/agda.nix inputs)
+            # (import ./nix/pdfs.nix inputs)
           ];
         };
         hydraJobs = import ./nix/ci.nix { inherit inputs pkgs; };
@@ -74,11 +75,11 @@
         devShells = rec {
           default = ghc96;
           ghc96 = hydraJobs.native.haskell96.devShell;
-          ghc96-profiled = hydraJobs.native.haskell96.devShellProfiled;
-          ghc910 = hydraJobs.native.haskell910.devShell;
-          ghc910-profiled = hydraJobs.native.haskell910.devShellProfiled;
+          # ghc96-profiled = hydraJobs.native.haskell96.devShellProfiled;
+          # ghc910 = hydraJobs.native.haskell910.devShell;
+          # ghc910-profiled = hydraJobs.native.haskell910.devShellProfiled;
 
-          agda-spec = pkgs.agda-spec.shell;
+          # agda-spec = pkgs.agda-spec.shell;
 
           website = pkgs.mkShell {
             packages = [ pkgs.nodejs pkgs.yarn ];
